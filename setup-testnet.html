@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup SilentTerms · BNB Testnet</title>
+<link rel="stylesheet" href="./styles.css">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="./SilentTerms-demo.html">
+      <span class="brand-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </span>
+      <span>SilentTerms</span>
+      <span class="net-pill">BNB Testnet · Chain 97</span>
+    </a>
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="./SilentTerms-demo.html">Interactive Demo</a>
+      <a href="./setup-testnet.html" aria-current="page">Deploy &amp; Invite</a>
+      <a href="./testnet.html">Negotiate &amp; Settle</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div class="eyebrow">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      Step 1 · Buyer Deployment &amp; On-Chain Commitment
+    </div>
+    <h1>Deploy a SilentTerms Instance</h1>
+    <p class="lead">Lock invoice terms, parties, optional auditor, and cUSDT settlement payouts into an on-chain commitment, then share a verified one-click invite link with your supplier.</p>
+  </section>
+
+  <section class="card" aria-label="Wallets and invoice terms">
+    <h2>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Parties &amp; Invoice Schedule
+    </h2>
+
+    <div class="grid-2">
+      <div>
+        <label for="buyer">Buyer public address</label>
+        <input id="buyer" class="mono" autocomplete="off" spellcheck="false" placeholder="0x…">
+      </div>
+      <div>
+        <label for="supplier">Supplier public address</label>
+        <input id="supplier" class="mono" autocomplete="off" spellcheck="false" placeholder="0x…">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label for="auditor">Auditor / accountant address (optional)</label>
+        <input id="auditor" class="mono" autocomplete="off" spellcheck="false" placeholder="0x… (leave blank for no auditor)">
+      </div>
+      <div>
+        <label for="invoice-ref">Invoice reference</label>
+        <input id="invoice-ref" value="ST-001" maxlength="64" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:0.35rem">
+      <div>
+        <label for="opt-1">Option 1 (earliest)</label>
+        <input id="opt-1" value="17 Dec 2026 · 5%" maxlength="80" autocomplete="off">
+      </div>
+      <div>
+        <label for="opt-2">Option 2</label>
+        <input id="opt-2" value="24 Dec 2026 · 3%" maxlength="80" autocomplete="off">
+      </div>
+      <div>
+        <label for="opt-3">Option 3</label>
+        <input id="opt-3" value="31 Dec 2026 · 2%" maxlength="80" autocomplete="off">
+      </div>
+      <div>
+        <label for="opt-4">Option 4</label>
+        <input id="opt-4" value="16 Jan 2027 · 1%" maxlength="80" autocomplete="off">
+      </div>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="enable-settlement">
+      <span>Enable cUSDT (ERC-7984) confidential settlement</span>
+    </label>
+
+    <div id="settlement-fields" class="subpanel" hidden>
+      <label for="cusdt-address">cUSDT (ERC-7984) token address on BNB Testnet</label>
+      <input id="cusdt-address" class="mono" value="0xd7cfd91af02a31ad9149bca4b2a2d28b9e0a7e8a" autocomplete="off" spellcheck="false">
+      <div class="grid-2">
+        <div>
+          <label for="pay-1">Option 1 net payout (cUSDT)</label>
+          <input id="pay-1" class="mono" value="9500" autocomplete="off">
+        </div>
+        <div>
+          <label for="pay-2">Option 2 net payout (cUSDT)</label>
+          <input id="pay-2" class="mono" value="9700" autocomplete="off">
+        </div>
+        <div>
+          <label for="pay-3">Option 3 net payout (cUSDT)</label>
+          <input id="pay-3" class="mono" value="9800" autocomplete="off">
+        </div>
+        <div>
+          <label for="pay-4">Option 4 net payout (cUSDT)</label>
+          <input id="pay-4" class="mono" value="9900" autocomplete="off">
+        </div>
+      </div>
+      <span class="helper">When enabled, the contract automatically settles the encrypted cUSDT payout once both parties submit (or executes an encrypted zero transfer on no-match).</span>
+    </div>
+
+    <span class="helper">The invoice reference and all four options are ABI-encoded into <code>termsCommitment</code> so the invite link cannot be tampered with unilaterally.</span>
+
+    <div class="btn-row">
+      <button type="button" id="network" class="btn-secondary">Configure BNB Testnet in wallet</button>
+      <button type="button" id="check">Check balances &amp; simulate deploy</button>
+    </div>
+    <span class="helper">Preflight checks tBNB balances on both accounts and sets a test deadline two hours ahead of the current block.</span>
+    <output id="preflight" aria-live="polite"></output>
+  </section>
+
+  <section class="card" aria-label="Deploy contract">
+    <h2>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Deploy &amp; Share Invite Link
+    </h2>
+    <div class="btn-row" style="margin-top:0">
+      <button type="button" id="deploy" disabled>Deploy from buyer account</button>
+    </div>
+    <span class="helper">Once preflight passes, this button opens a transaction confirmation in your wallet.</span>
+    <output id="transaction" aria-live="polite"></output>
+
+    <div id="invite-box" class="invite-box" hidden>
+      <label for="invite-url">One-click invite link for supplier</label>
+      <input id="invite-url" class="mono" type="text" readonly>
+      <div class="btn-row">
+        <button type="button" id="copy-invite">Copy invite link</button>
+        <button type="button" id="approve-operator" class="btn-secondary" hidden>Approve contract as cUSDT operator</button>
+        <a id="open-test" class="btn-link btn-secondary" href="./testnet.html">Open negotiation page</a>
+      </div>
+      <output id="copy-status" aria-live="polite"></output>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="/setup-testnet.ts"></script>
+</html>
