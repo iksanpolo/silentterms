@@ -240,11 +240,11 @@ async function simulate(candidate: PreparedDeploy) {
   preflight.textContent = 'Buyer ' + formatEther(buyerBalance) + ' tBNB\nSupplier ' + formatEther(supplierBalance) + ' tBNB';
   if (buyerBalance === 0n || supplierBalance === 0n) throw new Error('Fund both accounts with tBNB before simulating.');
 
-  const data = candidate.mode === 'escrow'
-    ? encodeDeployData({ abi: escrowAbi, bytecode: escrowArtifact.bytecode as Hex, args: candidate.args })
-    : candidate.mode === 'settlement'
-      ? encodeDeployData({ abi: settlementAbi, bytecode: settlementArtifact.bytecode as Hex, args: candidate.args })
-      : encodeDeployData({ abi: baseAbi, bytecode: baseArtifact.bytecode as Hex, args: candidate.args });
+  const data = candidate.mode === 'base'
+    ? encodeDeployData({ abi: baseAbi, bytecode: baseArtifact.bytecode as Hex, args: candidate.args })
+    : candidate.mode === 'escrow'
+      ? encodeDeployData({ abi: escrowAbi, bytecode: escrowArtifact.bytecode as Hex, args: candidate.args })
+      : encodeDeployData({ abi: settlementAbi, bytecode: settlementArtifact.bytecode as Hex, args: candidate.args });
 
   const [gas, gasPrice] = await Promise.all([
     publicClient.estimateGas({ account: buyer, data }),
@@ -408,11 +408,11 @@ deploy.addEventListener('click', () => void perform(transaction, async () => {
   const [account] = await wallet.requestAddresses();
   if (!account || getAddress(account) !== ready.args[0]) throw new Error('Select the buyer account in your wallet.');
   await simulate(ready);
-  const hash = ready.mode === 'escrow'
-    ? await wallet.deployContract({ abi: escrowAbi, account, bytecode: escrowArtifact.bytecode as Hex, args: ready.args })
-    : ready.mode === 'settlement'
-      ? await wallet.deployContract({ abi: settlementAbi, account, bytecode: settlementArtifact.bytecode as Hex, args: ready.args })
-      : await wallet.deployContract({ abi: baseAbi, account, bytecode: baseArtifact.bytecode as Hex, args: ready.args });
+  const hash = ready.mode === 'base'
+    ? await wallet.deployContract({ abi: baseAbi, account, bytecode: baseArtifact.bytecode as Hex, args: ready.args })
+    : ready.mode === 'escrow'
+      ? await wallet.deployContract({ abi: escrowAbi, account, bytecode: escrowArtifact.bytecode as Hex, args: ready.args })
+      : await wallet.deployContract({ abi: settlementAbi, account, bytecode: settlementArtifact.bytecode as Hex, args: ready.args });
   savedDeploy = { hash, mode: ready.mode, terms: ready.terms };
   sessionStorage.setItem(storageKey, JSON.stringify(savedDeploy));
   await verifyReceipt(hash, ready.mode, ready.terms);
