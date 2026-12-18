@@ -2,6 +2,15 @@
 
 All notable changes to SilentTerms are documented in this file.
 
+## [2.0.0] - 2026-12-18
+
+### Major Features ("Make Confidentiality Essential to the Use Case")
+- **Full FHE Blind Escrow (`SilentTermsEscrow.sol`)**: Buyer locks encrypted `escrowCap` cUSDT into the contract up front (`fundEscrow()`). On second submission, the contract atomically releases the encrypted net payout to Supplier and refunds the discount remainder (or 100% on no-match) back to Buyer via two identical branchless ERC-7984 transfers — achieving **87/87 identical FHE events and 0-gas delta** (`2,022,951` vs `2,022,951`) on BNB Testnet. Includes `refundExpired()` if deadline passes without finalization.
+- **Self-Serve Testnet Faucet (`ConfidentialUSDT.sol`)**: Added `claimTestTokens()` (BNB Testnet Chain 97 only, 25,000 test cUSDT per click) so judges and testers can mint cUSDT directly from the UI.
+- **Escrow.com-Inspired Institutional Marketing UI (`styles.css`, `index.html`, `SilentTerms-demo.html`)**: Full-bleed navy hero with quick-start Blind Escrow calculator, trust proof strip, "Why Confidentiality Is Essential" breakdown, 5-step Blind Escrow flow, 6 global enterprise use-case cards, and centralized vs. ERC-20 vs. FHE Blind Escrow comparison table.
+- **Live Split-Screen BscScan X-Ray Simulator**: Real-time public explorer view alongside Supplier/Buyer/Auditor/Observer controls proving zero margin/distress leakage.
+- **Testnet Stepper, Wallet Role Auto-Detect & Faucet Bar (`setup-testnet.html/ts`, `testnet.html/ts`)**: 4-step live progress stepper, automatic role detection (`Buyer / Supplier / Auditor / Observer`), 3 deployment modes (`Blind Escrow`, `Direct Settlement`, `Matching Only`), and 1-click cUSDT faucet.
+
 ## [1.1.0] - 2026-12-18
 
 ### Security & Contract Hardening

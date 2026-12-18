@@ -6,6 +6,7 @@ import {
 import { bscTestnet as chain } from 'viem/chains';
 import baseArtifact from './.generated/SilentTerms.json';
 import settlementArtifact from './.generated/SilentTermsSettlement.json';
+import escrowArtifact from './.generated/SilentTermsEscrow.json';
 import {
   buildInviteUrl, computeTermsCommitment, normalizeInviteTerms, type InviteTerms,
 } from './invite-terms';
@@ -38,11 +39,28 @@ const settlementAbi = parseAbi([
   'function deadline() view returns (uint256)',
 ]);
 
+const escrowAbi = parseAbi([
+  'constructor(address payer, address vendor, address reviewer, address confidentialToken, uint64[4] payouts, bytes32 commitment, uint256 cutoff)',
+  'function buyer() view returns (address)',
+  'function supplier() view returns (address)',
+  'function auditor() view returns (address)',
+  'function token() view returns (address)',
+  'function escrowCap() view returns (uint64)',
+  'function escrowFunded() view returns (bool)',
+  'function termsCommitment() view returns (bytes32)',
+  'function deadline() view returns (uint256)',
+  'function fundEscrow()',
+]);
+
 const cusdtAbi = parseAbi([
+  'function claimTestTokens()',
   'function setOperator(address operator, uint48 until)',
   'function isOperator(address holder, address spender) view returns (bool)',
 ]);
 
+type DeployMode = 'escrow' | 'settlement' | 'base';
+
+const modeRadios = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="deploy-mode"]'));
 const buyerInput = document.querySelector<HTMLInputElement>('#buyer')!;
 const supplierInput = document.querySelector<HTMLInputElement>('#supplier')!;
 const auditorInput = document.querySelector<HTMLInputElement>('#auditor')!;
@@ -53,7 +71,6 @@ const optionInputs = [
   document.querySelector<HTMLInputElement>('#opt-3')!,
   document.querySelector<HTMLInputElement>('#opt-4')!,
 ];
-const enableSettlement = document.querySelector<HTMLInputElement>('#enable-settlement')!;
 const settlementFields = document.querySelector<HTMLDivElement>('#settlement-fields')!;
 const cusdtInput = document.querySelector<HTMLInputElement>('#cusdt-address')!;
 const payoutInputs = [
@@ -62,8 +79,12 @@ const payoutInputs = [
   document.querySelector<HTMLInputElement>('#pay-3')!,
   document.querySelector<HTMLInputElement>('#pay-4')!,
 ];
-const formInputs = [buyerInput, supplierInput, auditorInput, refInput, ...optionInputs, enableSettlement, cusdtInput, ...payoutInputs];
+const formInputs = [...modeRadios, buyerInput, supplierInput, auditorInput, refInput, ...optionInputs, cusdtInput, ...payoutInputs];
 
+const connectWalletBtn = document.querySelector<HTMLButtonElement>('#connect-wallet')!;
+const faucetBtn = document.querySelector<HTMLButtonElement>('#faucet-btn')!;
+const walletAddressEl = document.querySelector<HTMLElement>('#wallet-address')!;
+const faucetStatus = document.querySelector<HTMLOutputElement>('#faucet-status')!;
 const network = document.querySelector<HTMLButtonElement>('#network')!;
 const check = document.querySelector<HTMLButtonElement>('#check')!;
 const deploy = document.querySelector<HTMLButtonElement>('#deploy')!;
@@ -73,38 +94,65 @@ const inviteBox = document.querySelector<HTMLDivElement>('#invite-box')!;
 const inviteUrlInput = document.querySelector<HTMLInputElement>('#invite-url')!;
 const copyInviteButton = document.querySelector<HTMLButtonElement>('#copy-invite')!;
 const approveOperatorButton = document.querySelector<HTMLButtonElement>('#approve-operator')!;
+const fundEscrowButton = document.querySelector<HTMLButtonElement>('#fund-escrow')!;
 const resetDeployButton = document.querySelector<HTMLButtonElement>('#reset-deploy')!;
 const copyStatus = document.querySelector<HTMLOutputElement>('#copy-status')!;
 const openTest = document.querySelector<HTMLAnchorElement>('#open-test')!;
 
-const storageKey = 'silentterms-testnet-deploy-v4';
+const stepEls = [
+  document.querySelector<HTMLElement>('#step-1')!,
+  document.querySelector<HTMLElement>('#step-2')!,
+  document.querySelector<HTMLElement>('#step-3')!,
+  document.querySelector<HTMLElement>('#step-4')!,
+];
+
+const storageKey = 'silentterms-testnet-deploy-v5';
 
 type BaseArgs = readonly [Address, Address, Address, Hex, bigint];
-type SettlementArgs = readonly [Address, Address, Address, Address, readonly [bigint, bigint, bigint, bigint], Hex, bigint];
+type TokenArgs = readonly [Address, Address, Address, Address, readonly [bigint, bigint, bigint, bigint], Hex, bigint];
 
-interface PreparedBase {
-  mode: 'base';
-  args: BaseArgs;
-  terms: InviteTerms;
-}
-
-interface PreparedSettlement {
-  mode: 'settlement';
-  args: SettlementArgs;
-  terms: InviteTerms;
-}
-
-type PreparedDeploy = PreparedBase | PreparedSettlement;
+type PreparedDeploy =
+  | { mode: 'base'; args: BaseArgs; terms: InviteTerms }
+  | { mode: 'settlement' | 'escrow'; args: TokenArgs; terms: InviteTerms };
 
 interface SavedDeploy {
   hash: Hash;
-  mode: 'base' | 'settlement';
+  mode: DeployMode;
   terms: InviteTerms;
 }
 
 let prepared: PreparedDeploy | undefined;
 let savedDeploy = readSavedDeploy();
-let deployedContract: { address: Address; buyer: Address; token: Address; deadline: bigint } | undefined;
+let deployedContract: { address: Address; mode: DeployMode; buyer: Address; token: Address; deadline: bigint } | undefined;
+
+function setStepper(activeStep: number) {
+  stepEls.forEach((el, idx) => {
+    const stepNum = idx + 1;
+    el.classList.toggle('done', stepNum < activeStep);
+    el.classList.toggle('active', stepNum === activeStep);
+  });
+}
+
+function selectedMode(): DeployMode {
+  const checked = modeRadios.find(r => r.checked)?.value;
+  return checked === 'settlement' || checked === 'base' ? checked : 'escrow';
+}
+
+function applyUrlPrefill() {
+  const params = new URLSearchParams(window.location.search);
+  const mode = params.get('mode');
+  if (mode === 'escrow' || mode === 'settlement' || mode === 'base') {
+    modeRadios.forEach(r => { r.checked = r.value === mode; });
+  }
+  const amount = Number(params.get('amount'));
+  if (Number.isFinite(amount) && amount > 0) {
+    const ratios = [0.95, 0.97, 0.98, 0.99];
+    payoutInputs.forEach((input, idx) => {
+      input.value = String(Math.round(amount * ratios[idx] * 100) / 100);
+    });
+  }
+  settlementFields.hidden = selectedMode() === 'base';
+}
 
 function readSavedDeploy(): SavedDeploy | undefined {
   const raw = sessionStorage.getItem(storageKey);
@@ -114,7 +162,7 @@ function readSavedDeploy(): SavedDeploy | undefined {
     if (
       typeof parsed.hash === 'string'
       && /^0x[0-9a-f]{64}$/i.test(parsed.hash)
-      && (parsed.mode === 'base' || parsed.mode === 'settlement')
+      && (parsed.mode === 'base' || parsed.mode === 'settlement' || parsed.mode === 'escrow')
       && parsed.terms
     ) {
       return { hash: parsed.hash as Hash, mode: parsed.mode, terms: normalizeInviteTerms(parsed.terms) };
@@ -170,6 +218,7 @@ function invalidate() {
   prepared = undefined;
   deploy.disabled = true;
   preflight.textContent = 'Re-run balance check and deploy simulation.';
+  if (!deployedContract) setStepper(1);
 }
 
 function message(error: unknown) {
@@ -180,7 +229,7 @@ async function simulate(candidate: PreparedDeploy) {
   if (await publicClient.getChainId() !== chain.id) throw new Error('RPC is not connected to BNB Testnet (Chain ID 97).');
   const buyer = candidate.args[0];
   const supplier = candidate.args[1];
-  const cutoff = candidate.mode === 'settlement' ? candidate.args[6] : candidate.args[4];
+  const cutoff = candidate.mode === 'base' ? candidate.args[4] : candidate.args[6];
 
   const [block, buyerBalance, supplierBalance] = await Promise.all([
     publicClient.getBlock(),
@@ -191,9 +240,11 @@ async function simulate(candidate: PreparedDeploy) {
   preflight.textContent = 'Buyer ' + formatEther(buyerBalance) + ' tBNB\nSupplier ' + formatEther(supplierBalance) + ' tBNB';
   if (buyerBalance === 0n || supplierBalance === 0n) throw new Error('Fund both accounts with tBNB before simulating.');
 
-  const data = candidate.mode === 'settlement'
-    ? encodeDeployData({ abi: settlementAbi, bytecode: settlementArtifact.bytecode as Hex, args: candidate.args })
-    : encodeDeployData({ abi: baseAbi, bytecode: baseArtifact.bytecode as Hex, args: candidate.args });
+  const data = candidate.mode === 'escrow'
+    ? encodeDeployData({ abi: escrowAbi, bytecode: escrowArtifact.bytecode as Hex, args: candidate.args })
+    : candidate.mode === 'settlement'
+      ? encodeDeployData({ abi: settlementAbi, bytecode: settlementArtifact.bytecode as Hex, args: candidate.args })
+      : encodeDeployData({ abi: baseAbi, bytecode: baseArtifact.bytecode as Hex, args: candidate.args });
 
   const [gas, gasPrice] = await Promise.all([
     publicClient.estimateGas({ account: buyer, data }),
@@ -201,13 +252,17 @@ async function simulate(candidate: PreparedDeploy) {
   ]);
   const estimate = gas * gasPrice;
   if (buyerBalance <= estimate) throw new Error('Buyer balance is insufficient for the estimated deploy gas.');
-  const label = candidate.mode === 'settlement' ? 'SilentTermsSettlement (cUSDT ERC-7984)' : 'SilentTerms (matching only)';
+  const label = candidate.mode === 'escrow'
+    ? 'SilentTermsEscrow (Blind Escrow · Lock cUSDT + Auto-Refund)'
+    : candidate.mode === 'settlement'
+      ? 'SilentTermsSettlement (Direct cUSDT ERC-7984)'
+      : 'SilentTerms (Matching Only)';
   preflight.textContent += `\nMode: ${label}`;
   preflight.textContent += '\nEstimated deploy gas: ' + formatEther(estimate) + ' tBNB. Submission gas is separate.';
   preflight.textContent += '\nDeadline (UTC): ' + new Date(Number(cutoff) * 1000).toISOString();
 }
 
-async function verifyReceipt(tx: Hash, mode: 'base' | 'settlement', terms: InviteTerms) {
+async function verifyReceipt(tx: Hash, mode: DeployMode, terms: InviteTerms) {
   transaction.textContent = 'Waiting for receipt · ' + tx;
   const receipt = await publicClient.waitForTransactionReceipt({ hash: tx, timeout: 60_000 });
   if (receipt.status !== 'success' || !receipt.contractAddress) {
@@ -216,17 +271,17 @@ async function verifyReceipt(tx: Hash, mode: 'base' | 'settlement', terms: Invit
     throw new Error('Deployment failed. Inspect transaction ' + tx + ' before retrying.');
   }
   const address = getAddress(receipt.contractAddress);
-  const contract = { address, abi: mode === 'settlement' ? settlementAbi : baseAbi };
+  const readAbi = mode === 'escrow' ? escrowAbi : mode === 'settlement' ? settlementAbi : baseAbi;
   const [buyer, , deadline] = await Promise.all([
-    publicClient.readContract({ ...contract, functionName: 'buyer' }),
-    publicClient.readContract({ ...contract, functionName: 'supplier' }),
-    publicClient.readContract({ ...contract, functionName: 'deadline' }),
+    publicClient.readContract({ address, abi: readAbi, functionName: 'buyer' }),
+    publicClient.readContract({ address, abi: readAbi, functionName: 'supplier' }),
+    publicClient.readContract({ address, abi: readAbi, functionName: 'deadline' }),
   ]);
-  const token = mode === 'settlement'
-    ? await publicClient.readContract({ address, abi: settlementAbi, functionName: 'token' })
-    : zeroAddress;
+  const token = mode === 'base'
+    ? zeroAddress
+    : await publicClient.readContract({ address, abi: settlementAbi, functionName: 'token' });
 
-  deployedContract = { address, buyer, token, deadline };
+  deployedContract = { address, mode, buyer, token, deadline };
   transaction.textContent = 'Contract ' + address + '\nTransaction ' + receipt.transactionHash;
 
   const baseUrl = new URL('./testnet.html', window.location.href).toString();
@@ -234,34 +289,70 @@ async function verifyReceipt(tx: Hash, mode: 'base' | 'settlement', terms: Invit
   inviteUrlInput.value = inviteUrl;
   openTest.href = inviteUrl;
   approveOperatorButton.hidden = token === zeroAddress;
-  copyStatus.textContent = token !== zeroAddress
-    ? 'cUSDT settlement contract is live. Click "Approve contract as cUSDT operator" from the buyer account before finalization.'
-    : '';
+  fundEscrowButton.hidden = mode !== 'escrow';
+  copyStatus.textContent = mode === 'escrow'
+    ? 'Blind Escrow deployed. Next: (1) Approve cUSDT operator, (2) Lock cUSDT in Blind Escrow, then share the invite link.'
+    : mode === 'settlement'
+      ? 'cUSDT settlement contract is live. Click "Approve cUSDT operator" from the buyer account before finalization.'
+      : 'Matching contract deployed. Share the verified invite link with your counterparty.';
   inviteBox.hidden = false;
+  setStepper(token === zeroAddress ? 4 : 3);
 }
 
 async function perform(target: HTMLOutputElement, operation: () => Promise<void>) {
-  for (const control of [network, check, deploy, approveOperatorButton, ...formInputs]) control.disabled = true;
+  const controls = [connectWalletBtn, faucetBtn, network, check, deploy, approveOperatorButton, fundEscrowButton, ...formInputs];
+  for (const control of controls) control.disabled = true;
   try {
     await operation();
   } catch (error) {
     target.textContent = [target.textContent, message(error)].filter(Boolean).join('\n');
   } finally {
-    for (const control of [network, check, approveOperatorButton, ...formInputs]) control.disabled = false;
+    for (const control of controls) control.disabled = false;
     deploy.disabled = !prepared || Boolean(savedDeploy);
   }
 }
 
-enableSettlement.addEventListener('change', () => {
-  settlementFields.hidden = !enableSettlement.checked;
+modeRadios.forEach(radio => radio.addEventListener('change', () => {
+  settlementFields.hidden = selectedMode() === 'base';
   invalidate();
-});
+}));
 
 for (const input of formInputs) {
-  if (input !== enableSettlement) input.addEventListener('input', invalidate);
+  if (!modeRadios.includes(input)) input.addEventListener('input', invalidate);
 }
 window.ethereum?.on('accountsChanged', invalidate);
 window.ethereum?.on('chainChanged', invalidate);
+
+connectWalletBtn.addEventListener('click', () => void perform(faucetStatus, async () => {
+  faucetStatus.textContent = '';
+  const wallet = walletClient();
+  const [account] = await wallet.requestAddresses();
+  if (!account) throw new Error('Wallet did not return an account.');
+  const addr = getAddress(account);
+  walletAddressEl.textContent = `Wallet: ${addr.slice(0, 6)}…${addr.slice(-4)}`;
+  if (!buyerInput.value.trim()) buyerInput.value = addr;
+}));
+
+faucetBtn.addEventListener('click', () => void perform(faucetStatus, async () => {
+  faucetStatus.textContent = '';
+  const token = accountFrom(cusdtInput, 'cUSDT token address');
+  const wallet = walletClient();
+  if (await wallet.getChainId() !== chain.id) throw new Error('Switch your wallet to BNB Testnet (97) first.');
+  const [account] = await wallet.requestAddresses();
+  if (!account) throw new Error('Connect a wallet first.');
+  const hash = await wallet.writeContract({
+    address: token,
+    abi: cusdtAbi,
+    account,
+    functionName: 'claimTestTokens',
+    args: [],
+  });
+  faucetStatus.textContent = 'Minting 25,000 test cUSDT via faucet · ' + hash;
+  const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 60_000 });
+  faucetStatus.textContent = receipt.status === 'success'
+    ? 'Minted 25,000 confidential test cUSDT to ' + getAddress(account) + ' · ' + hash
+    : 'Faucet mint failed: ' + hash;
+}));
 
 network.addEventListener('click', () => void perform(preflight, async () => {
   preflight.textContent = '';
@@ -292,26 +383,20 @@ check.addEventListener('click', () => void perform(preflight, async () => {
   const terms = readFormTerms();
   const cutoff = (await publicClient.getBlock()).timestamp + 7200n;
   const commitment = computeTermsCommitment(terms, buyer, supplier, cutoff, auditor);
+  const mode = selectedMode();
 
   let candidate: PreparedDeploy;
-  if (enableSettlement.checked) {
+  if (mode === 'base') {
+    candidate = { mode: 'base', args: [buyer, supplier, auditor, commitment, cutoff], terms };
+  } else {
     const token = accountFrom(cusdtInput, 'cUSDT token address');
     const payouts = parsePayouts();
-    candidate = {
-      mode: 'settlement',
-      args: [buyer, supplier, auditor, token, payouts, commitment, cutoff],
-      terms,
-    };
-  } else {
-    candidate = {
-      mode: 'base',
-      args: [buyer, supplier, auditor, commitment, cutoff],
-      terms,
-    };
+    candidate = { mode, args: [buyer, supplier, auditor, token, payouts, commitment, cutoff], terms };
   }
 
   await simulate(candidate);
   prepared = candidate;
+  setStepper(2);
 }));
 
 deploy.addEventListener('click', () => void perform(transaction, async () => {
@@ -323,9 +408,11 @@ deploy.addEventListener('click', () => void perform(transaction, async () => {
   const [account] = await wallet.requestAddresses();
   if (!account || getAddress(account) !== ready.args[0]) throw new Error('Select the buyer account in your wallet.');
   await simulate(ready);
-  const hash = ready.mode === 'settlement'
-    ? await wallet.deployContract({ abi: settlementAbi, account, bytecode: settlementArtifact.bytecode as Hex, args: ready.args })
-    : await wallet.deployContract({ abi: baseAbi, account, bytecode: baseArtifact.bytecode as Hex, args: ready.args });
+  const hash = ready.mode === 'escrow'
+    ? await wallet.deployContract({ abi: escrowAbi, account, bytecode: escrowArtifact.bytecode as Hex, args: ready.args })
+    : ready.mode === 'settlement'
+      ? await wallet.deployContract({ abi: settlementAbi, account, bytecode: settlementArtifact.bytecode as Hex, args: ready.args })
+      : await wallet.deployContract({ abi: baseAbi, account, bytecode: baseArtifact.bytecode as Hex, args: ready.args });
   savedDeploy = { hash, mode: ready.mode, terms: ready.terms };
   sessionStorage.setItem(storageKey, JSON.stringify(savedDeploy));
   await verifyReceipt(hash, ready.mode, ready.terms);
@@ -355,6 +442,31 @@ approveOperatorButton.addEventListener('click', () => void perform(copyStatus, a
   copyStatus.textContent = receipt.status === 'success'
     ? 'Contract approved as cUSDT operator: ' + txHash
     : 'Operator approval failed: ' + txHash;
+  if (receipt.status === 'success' && deployedContract.mode === 'settlement') setStepper(4);
+}));
+
+fundEscrowButton.addEventListener('click', () => void perform(copyStatus, async () => {
+  if (!deployedContract || deployedContract.mode !== 'escrow') return;
+  copyStatus.textContent = '';
+  const wallet = walletClient();
+  if (await wallet.getChainId() !== chain.id) throw new Error('Switch your wallet to BNB Testnet (97).');
+  const [account] = await wallet.requestAddresses();
+  if (!account || getAddress(account) !== deployedContract.buyer) {
+    throw new Error('Select the buyer account in your wallet to lock cUSDT in Blind Escrow.');
+  }
+  const txHash = await wallet.writeContract({
+    address: deployedContract.address,
+    abi: escrowAbi,
+    account,
+    functionName: 'fundEscrow',
+    args: [],
+  });
+  copyStatus.textContent = 'Locking encrypted cUSDT into Blind Escrow · ' + txHash;
+  const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash, timeout: 60_000 });
+  copyStatus.textContent = receipt.status === 'success'
+    ? 'Blind Escrow funded & locked! Share the invite link with your supplier: ' + txHash
+    : 'Blind Escrow funding failed: ' + txHash;
+  if (receipt.status === 'success') setStepper(4);
 }));
 
 copyInviteButton.addEventListener('click', async () => {
@@ -381,8 +493,10 @@ resetDeployButton.addEventListener('click', () => {
   copyStatus.textContent = '';
   preflight.textContent = 'Ready for a new invoice deployment. Run balance check and deploy simulation.';
   deploy.disabled = true;
+  setStepper(1);
 });
 
+applyUrlPrefill();
 if (savedDeploy) {
   void perform(transaction, () => verifyReceipt(savedDeploy!.hash, savedDeploy!.mode, savedDeploy!.terms));
 }

@@ -23,6 +23,9 @@ const abi = parseAbi([
   'function auditor() view returns (address)',
   'function token() view returns (address)',
   'function netPayouts(uint256) view returns (uint64)',
+  'function escrowCap() view returns (uint64)',
+  'function escrowFunded() view returns (bool)',
+  'function expiredRefunded() view returns (bool)',
   'function termsCommitment() view returns (bytes32)',
   'function deadline() view returns (uint256)',
   'function finalized() view returns (bool)',
@@ -30,11 +33,15 @@ const abi = parseAbi([
   'function result() view returns (bytes32)',
   'function dueAmount() view returns (bytes32)',
   'function settledAmount() view returns (bytes32)',
+  'function refundedAmount() view returns (bytes32)',
   'function submit(bytes32 input, bytes proof)',
+  'function fundEscrow()',
+  'function refundExpired()',
   'function retrySettlement()',
 ]);
 
 const cusdtAbi = parseAbi([
+  'function claimTestTokens()',
   'function setOperator(address operator, uint48 until)',
   'function isOperator(address holder, address spender) view returns (bool)',
   'function confidentialBalanceOf(address account) view returns (bytes32)',
@@ -53,8 +60,24 @@ const termsSummary = document.querySelector<HTMLOutputElement>('#terms-summary')
 const confirmWrap = document.querySelector<HTMLLabelElement>('#confirm-wrap')!;
 const confirmTerms = document.querySelector<HTMLInputElement>('#confirm-terms')!;
 const settlementPanel = document.querySelector<HTMLElement>('#settlement-panel')!;
+const settlementTitle = document.querySelector<HTMLElement>('#settlement-title')!;
 const settlementMeta = document.querySelector<HTMLOutputElement>('#settlement-meta')!;
+const settlementHelp = document.querySelector<HTMLElement>('#settlement-help')!;
 const settlementStatus = document.querySelector<HTMLOutputElement>('#settlement-status')!;
+const btnFundEscrow = document.querySelector<HTMLButtonElement>('#btn-fund-escrow')!;
+const btnRefundExpired = document.querySelector<HTMLButtonElement>('#btn-refund-expired')!;
+const btnRetrySettlement = document.querySelector<HTMLButtonElement>('#btn-retry-settlement')!;
+const connectWalletBtn = document.querySelector<HTMLButtonElement>('#connect-wallet')!;
+const faucetBtn = document.querySelector<HTMLButtonElement>('#faucet-btn')!;
+const walletAddressEl = document.querySelector<HTMLElement>('#wallet-address')!;
+const walletRoleEl = document.querySelector<HTMLElement>('#wallet-role')!;
+const faucetStatus = document.querySelector<HTMLOutputElement>('#faucet-status')!;
+const stepEls = [
+  document.querySelector<HTMLElement>('#st-step-1')!,
+  document.querySelector<HTMLElement>('#st-step-2')!,
+  document.querySelector<HTMLElement>('#st-step-3')!,
+  document.querySelector<HTMLElement>('#st-step-4')!,
+];
 const optionLabels = [
   document.querySelector<HTMLSpanElement>('#opt-label-1')!,
   document.querySelector<HTMLSpanElement>('#opt-label-2')!,
@@ -69,6 +92,8 @@ let activeInviteTerms: InviteTerms | undefined = parsedInvite.terms;
 let inviteBlocked = parsedInvite.malformedTerms;
 let verifiedInviteUrl: string | undefined;
 let generation = 0;
+let lastInvoice: Awaited<ReturnType<typeof state>> | undefined;
+let connectedAccount: Address | undefined;
 
 if (parsedInvite.instance) {
   addressInput.value = parsedInvite.instance;
@@ -78,6 +103,48 @@ function formatCUSDT(microUnits: bigint): string {
   const whole = microUnits / 1_000_000n;
   const frac = (microUnits % 1_000_000n).toString().padStart(6, '0').replace(/0+$/, '');
   return frac ? `${whole}.${frac}` : `${whole}`;
+}
+
+function updateStepper(invoice?: Awaited<ReturnType<typeof state>>) {
+  let active = 1;
+  if (invoice) {
+    if (invoice.finalized) {
+      active = 4;
+    } else if (invoice.isEscrow ? invoice.escrowFunded : (invoice.token === zeroAddress || invoice.operatorApproved)) {
+      active = 3;
+    } else {
+      active = 2;
+    }
+  }
+  stepEls.forEach((el, idx) => {
+    const num = idx + 1;
+    el.classList.toggle('done', num < active || (active === 4 && num === 4));
+    el.classList.toggle('active', num === active && active < 4);
+  });
+}
+
+function updateWalletRoleBanner() {
+  if (!connectedAccount) {
+    walletAddressEl.textContent = 'Wallet: Not connected';
+    walletRoleEl.textContent = 'Role: Connect wallet to detect';
+    return;
+  }
+  const short = `${connectedAccount.slice(0, 6)}…${connectedAccount.slice(-4)}`;
+  walletAddressEl.textContent = `Wallet: ${short}`;
+  if (!lastInvoice) {
+    walletRoleEl.textContent = 'Role: Inspect contract to detect';
+    return;
+  }
+  const lower = connectedAccount.toLowerCase();
+  if (lower === lastInvoice.buyer.toLowerCase()) {
+    walletRoleEl.textContent = 'Role: Buyer (Can fund & submit)';
+  } else if (lower === lastInvoice.supplier.toLowerCase()) {
+    walletRoleEl.textContent = 'Role: Supplier (Can submit & decrypt)';
+  } else if (lastInvoice.auditor !== zeroAddress && lower === lastInvoice.auditor.toLowerCase()) {
+    walletRoleEl.textContent = 'Role: Auditor (Read-only decrypt)';
+  } else {
+    walletRoleEl.textContent = 'Role: Observer (Unauthorized)';
+  }
 }
 
 function setOptionLabels(
@@ -116,14 +183,36 @@ function clearPrivateOutput() {
 }
 
 function showInvoiceStatus(invoice: Awaited<ReturnType<typeof state>>) {
+  lastInvoice = invoice;
+  updateStepper(invoice);
+  updateWalletRoleBanner();
+  const modeTag = invoice.isEscrow
+    ? 'Blind Escrow (cUSDT)'
+    : invoice.token !== zeroAddress
+      ? 'Direct cUSDT Settlement'
+      : 'Matching Only';
   const phase = invoice.finalized ? 'Finalized' : invoice.expired ? 'Expired' : 'Awaiting submissions';
-  publicStatus.textContent = phase + ' · Deadline ' + new Date(Number(invoice.deadline) * 1000).toISOString();
+  publicStatus.textContent = `${modeTag} · ${phase} · Deadline ${new Date(Number(invoice.deadline) * 1000).toISOString()}`;
+  faucetBtn.hidden = invoice.token === zeroAddress;
+
   if (invoice.token !== zeroAddress) {
     settlementPanel.hidden = false;
+    settlementTitle.textContent = invoice.isEscrow
+      ? '3. Blind Escrow Vault (ERC-7984 cUSDT)'
+      : '3. cUSDT (ERC-7984) Confidential Settlement';
     const payoutLine = invoice.netPayouts
       ? `\nOn-chain net payouts: Opt 1: ${formatCUSDT(invoice.netPayouts[0])} · Opt 2: ${formatCUSDT(invoice.netPayouts[1])} · Opt 3: ${formatCUSDT(invoice.netPayouts[2])} · Opt 4: ${formatCUSDT(invoice.netPayouts[3])} cUSDT`
       : '';
-    settlementMeta.textContent = `cUSDT Token: ${invoice.token}\nBuyer cUSDT operator: ${invoice.operatorApproved ? 'Approved' : 'Not approved yet'}${payoutLine}`;
+    const escrowLine = invoice.isEscrow
+      ? `\nBlind Escrow Cap: ${formatCUSDT(invoice.escrowCap ?? 0n)} cUSDT · Vault status: ${invoice.escrowFunded ? 'Funded & Locked' : 'Not funded yet'}${invoice.expiredRefunded ? ' · Expired refund claimed' : ''}`
+      : '';
+    settlementMeta.textContent = `cUSDT Token: ${invoice.token}\nBuyer cUSDT operator: ${invoice.operatorApproved ? 'Approved' : 'Not approved yet'}${escrowLine}${payoutLine}`;
+    settlementHelp.textContent = invoice.isEscrow
+      ? 'Buyer approves operator and locks cUSDT into Blind Escrow up front. On match, supplier receives the encrypted net payout and buyer automatically receives the discount refund (or 100% refund on no-match / expiry).'
+      : 'Buyer approves this contract as cUSDT operator before finalization. If buyer balance was insufficient at finalization, buyer can top up and click Retry settlement with zero double-spend risk.';
+    btnFundEscrow.hidden = !invoice.isEscrow;
+    btnRefundExpired.hidden = !invoice.isEscrow;
+    btnRetrySettlement.hidden = invoice.isEscrow;
   } else {
     settlementPanel.hidden = true;
     settlementMeta.textContent = '';
@@ -193,10 +282,17 @@ function updateInvitePanel(address: Address, invoice: Awaited<ReturnType<typeof 
   submitButton.disabled = false;
 }
 
-window.ethereum?.on('accountsChanged', clearPrivateOutput);
+window.ethereum?.on('accountsChanged', () => {
+  connectedAccount = undefined;
+  clearPrivateOutput();
+  updateWalletRoleBanner();
+});
 window.ethereum?.on('chainChanged', clearPrivateOutput);
 addressInput.addEventListener('input', () => {
   clearPrivateOutput();
+  lastInvoice = undefined;
+  updateStepper(undefined);
+  updateWalletRoleBanner();
   publicStatus.textContent = '';
   copyStatus.textContent = '';
   inviteBlocked = false;
@@ -220,18 +316,58 @@ copyInviteButton.addEventListener('click', async () => {
   }
 });
 
+connectWalletBtn.addEventListener('click', async () => {
+  faucetStatus.textContent = '';
+  try {
+    const { account } = await wallet();
+    connectedAccount = getAddress(account);
+    updateWalletRoleBanner();
+  } catch (error) {
+    faucetStatus.textContent = error instanceof Error ? error.message.split('\n')[0] : 'Wallet connection failed.';
+  }
+});
+
+faucetBtn.addEventListener('click', async () => {
+  if (!lastInvoice || lastInvoice.token === zeroAddress) return;
+  faucetBtn.disabled = true;
+  faucetStatus.textContent = '';
+  try {
+    const { client, account } = await wallet();
+    connectedAccount = getAddress(account);
+    updateWalletRoleBanner();
+    const hash = await client.writeContract({
+      address: lastInvoice.token,
+      abi: cusdtAbi,
+      account,
+      functionName: 'claimTestTokens',
+      args: [],
+    });
+    faucetStatus.textContent = 'Minting 25,000 test cUSDT via faucet: ' + hash;
+    const receipt = await publicClient.waitForTransactionReceipt({ hash });
+    faucetStatus.textContent = receipt.status === 'success'
+      ? 'Minted 25,000 test cUSDT to ' + connectedAccount + ': ' + hash
+      : 'Faucet mint failed: ' + hash;
+  } catch (error) {
+    faucetStatus.textContent = error instanceof Error ? error.message.split('\n')[0] : 'Faucet failed.';
+  } finally {
+    faucetBtn.disabled = false;
+  }
+});
+
 async function wallet() {
   if (!window.ethereum) throw new Error('Connect a Web3 browser wallet first.');
   const client = createWalletClient({ chain, transport: custom(window.ethereum) });
   if (await client.getChainId() !== chain.id) throw new Error('Switch your wallet to BNB Smart Chain Testnet (97).');
   const [account] = await client.requestAddresses();
   if (!account) throw new Error('Wallet did not expose an account.');
+  connectedAccount = getAddress(account);
+  updateWalletRoleBanner();
   return { client, account };
 }
 
 async function state(address: Address) {
   const contract = { address, abi };
-  const [buyer, supplier, auditor, token, termsCommitment, deadline, finalized, block] = await Promise.all([
+  const [buyer, supplier, auditor, token, termsCommitment, deadline, finalized, block, escrowCap, escrowFunded, expiredRefunded] = await Promise.all([
     publicClient.readContract({ ...contract, functionName: 'buyer' }),
     publicClient.readContract({ ...contract, functionName: 'supplier' }),
     publicClient.readContract({ ...contract, functionName: 'auditor' }).catch(() => zeroAddress),
@@ -240,6 +376,9 @@ async function state(address: Address) {
     publicClient.readContract({ ...contract, functionName: 'deadline' }),
     publicClient.readContract({ ...contract, functionName: 'finalized' }),
     publicClient.getBlock(),
+    publicClient.readContract({ ...contract, functionName: 'escrowCap' }).catch(() => undefined),
+    publicClient.readContract({ ...contract, functionName: 'escrowFunded' }).catch(() => false),
+    publicClient.readContract({ ...contract, functionName: 'expiredRefunded' }).catch(() => false),
   ]);
   const [operatorApproved, netPayouts] = token !== zeroAddress
     ? await Promise.all([
@@ -261,6 +400,10 @@ async function state(address: Address) {
     supplier,
     auditor,
     token,
+    isEscrow: escrowCap !== undefined,
+    escrowCap,
+    escrowFunded,
+    expiredRefunded,
     operatorApproved,
     netPayouts,
     termsCommitment: termsCommitment as Hex,
@@ -282,7 +425,7 @@ async function run(action: string | undefined) {
   updateInvitePanel(address, invoice);
   if (action === 'read') return;
 
-  const isSettlementAction = action === 'approve-operator' || action === 'retry-settlement' || action === 'decrypt-settlement';
+  const isSettlementAction = action === 'approve-operator' || action === 'fund-escrow' || action === 'refund-expired' || action === 'retry-settlement' || action === 'decrypt-settlement';
   if (isSettlementAction && invoice.token === zeroAddress) {
     throw new Error('This instance is matching-only (no cUSDT settlement enabled).');
   }
@@ -295,6 +438,9 @@ async function run(action: string | undefined) {
     }
     if (!confirmWrap.hidden && !confirmTerms.checked) {
       throw new Error('Check the box to confirm the invoice reference and 4 options first.');
+    }
+    if (invoice.isEscrow && !invoice.escrowFunded) {
+      throw new Error('Buyer must lock cUSDT into Blind Escrow before submitting preferences.');
     }
     if (invoice.finalized || invoice.expired) {
       throw new Error('This instance is no longer accepting submissions.');
@@ -317,12 +463,36 @@ async function run(action: string | undefined) {
       functionName: 'setOperator',
       args: [address, until],
     });
-    if (generation === requestedGeneration) {
-      settlementStatus.textContent = 'Submitting cUSDT operator approval: ' + hash;
-    }
+    if (generation === requestedGeneration) settlementStatus.textContent = 'Submitting cUSDT operator approval: ' + hash;
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
     if (generation === requestedGeneration) {
       settlementStatus.textContent = (receipt.status === 'success' ? 'cUSDT operator approved: ' : 'Transaction failed: ') + hash;
+    }
+    showInvoiceStatus(await state(address));
+    return;
+  }
+
+  if (action === 'fund-escrow') {
+    if (!invoice.isEscrow) throw new Error('This contract is not a Blind Escrow instance.');
+    if (account.toLowerCase() !== invoice.buyer.toLowerCase()) throw new Error('Only the buyer can fund the Blind Escrow.');
+    const hash = await client.writeContract({ ...contract, account, functionName: 'fundEscrow', args: [] });
+    if (generation === requestedGeneration) settlementStatus.textContent = 'Locking cUSDT in Blind Escrow: ' + hash;
+    const receipt = await publicClient.waitForTransactionReceipt({ hash });
+    if (generation === requestedGeneration) {
+      settlementStatus.textContent = (receipt.status === 'success' ? 'Blind Escrow funded & locked: ' : 'Funding failed: ') + hash;
+    }
+    showInvoiceStatus(await state(address));
+    return;
+  }
+
+  if (action === 'refund-expired') {
+    if (!invoice.isEscrow) throw new Error('This contract is not a Blind Escrow instance.');
+    if (account.toLowerCase() !== invoice.buyer.toLowerCase()) throw new Error('Only the buyer can claim expired escrow refund.');
+    const hash = await client.writeContract({ ...contract, account, functionName: 'refundExpired', args: [] });
+    if (generation === requestedGeneration) settlementStatus.textContent = 'Reclaiming expired Blind Escrow: ' + hash;
+    const receipt = await publicClient.waitForTransactionReceipt({ hash });
+    if (generation === requestedGeneration) {
+      settlementStatus.textContent = (receipt.status === 'success' ? 'Expired Blind Escrow refunded to buyer: ' : 'Refund failed: ') + hash;
     }
     showInvoiceStatus(await state(address));
     return;
@@ -332,15 +502,8 @@ async function run(action: string | undefined) {
     if (account.toLowerCase() !== invoice.buyer.toLowerCase() && account.toLowerCase() !== invoice.supplier.toLowerCase()) {
       throw new Error('Only the buyer or supplier can call retrySettlement.');
     }
-    const hash = await client.writeContract({
-      ...contract,
-      account,
-      functionName: 'retrySettlement',
-      args: [],
-    });
-    if (generation === requestedGeneration) {
-      settlementStatus.textContent = 'Submitting retrySettlement: ' + hash;
-    }
+    const hash = await client.writeContract({ ...contract, account, functionName: 'retrySettlement', args: [] });
+    if (generation === requestedGeneration) settlementStatus.textContent = 'Submitting retrySettlement: ' + hash;
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
     if (generation === requestedGeneration) {
       settlementStatus.textContent = (receipt.status === 'success'
@@ -361,15 +524,19 @@ async function run(action: string | undefined) {
   if (action === 'decrypt-settlement') {
     const allowedReaders = [invoice.buyer, invoice.supplier, ...(invoice.auditor !== zeroAddress ? [invoice.auditor] : [])]
       .map(item => item.toLowerCase());
-    const [dueHandle, settledHandle, balHandle] = await Promise.all([
+    const [dueHandle, settledHandle, balHandle, refundHandle] = await Promise.all([
       publicClient.readContract({ ...contract, functionName: 'dueAmount' }),
       publicClient.readContract({ ...contract, functionName: 'settledAmount' }),
       publicClient.readContract({ address: invoice.token, abi: cusdtAbi, functionName: 'confidentialBalanceOf', args: [account] }),
+      invoice.isEscrow ? publicClient.readContract({ ...contract, functionName: 'refundedAmount' }) : Promise.resolve(zeroHash),
     ]);
     const requests: Array<{ encryptedValue: Hex; contractAddress: Address }> = [
       { encryptedValue: dueHandle as Hex, contractAddress: address },
       { encryptedValue: settledHandle as Hex, contractAddress: address },
     ];
+    if (invoice.isEscrow && refundHandle !== zeroHash) {
+      requests.push({ encryptedValue: refundHandle as Hex, contractAddress: address });
+    }
     if (balHandle !== zeroHash) {
       requests.push({ encryptedValue: balHandle as Hex, contractAddress: invoice.token });
     }
@@ -379,16 +546,20 @@ async function run(action: string | undefined) {
     }
     const due = BigInt(values[dueHandle as Hex] as string | number | bigint);
     const settled = BigInt(values[settledHandle as Hex] as string | number | bigint);
+    const refunded = invoice.isEscrow && refundHandle !== zeroHash
+      ? BigInt(values[refundHandle as Hex] as string | number | bigint)
+      : 0n;
     const balText = balHandle !== zeroHash
       ? `Connected wallet cUSDT balance: ${formatCUSDT(BigInt(values[balHandle as Hex] as string | number | bigint))} cUSDT`
       : 'Connected wallet cUSDT balance: 0 cUSDT';
+    const refundText = invoice.isEscrow ? ` · Automatic buyer refund: ${formatCUSDT(refunded)} cUSDT` : '';
     if (generation === requestedGeneration) {
       if (due === 0n) {
-        settlementStatus.textContent = `No deal (0 cUSDT transferred).\n${balText}`;
+        settlementStatus.textContent = `No deal (0 cUSDT transferred to supplier${refundText}).\n${balText}`;
       } else if (settled >= due) {
-        settlementStatus.textContent = `Paid: ${formatCUSDT(settled)} cUSDT.\n${balText}`;
+        settlementStatus.textContent = `Paid: ${formatCUSDT(settled)} cUSDT to supplier${refundText}.\n${balText}`;
       } else {
-        settlementStatus.textContent = `Unpaid (buyer had insufficient balance): due ${formatCUSDT(due)} cUSDT, settled ${formatCUSDT(settled)} cUSDT. Top up buyer cUSDT and click Retry settlement.\n${balText}`;
+        settlementStatus.textContent = `Unpaid (buyer had insufficient balance): due ${formatCUSDT(due)} cUSDT, settled ${formatCUSDT(settled)} cUSDT. Top up buyer cUSDT and retry.\n${balText}`;
       }
     }
     return;
@@ -455,7 +626,7 @@ async function triggerAction(action: string | undefined) {
   const choices = document.querySelector<HTMLFieldSetElement>('#choices')!;
   choices.disabled = true;
   const requestedGeneration = generation;
-  const targetOutput = (action === 'approve-operator' || action === 'retry-settlement' || action === 'decrypt-settlement')
+  const targetOutput = (action === 'approve-operator' || action === 'fund-escrow' || action === 'refund-expired' || action === 'retry-settlement' || action === 'decrypt-settlement')
     ? settlementStatus
     : actionStatus;
   targetOutput.textContent = '';

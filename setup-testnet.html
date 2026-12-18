@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Setup SilentTerms · BNB Testnet</title>
+<title>Deploy &amp; Fund Blind Escrow · SilentTerms (BNB Testnet)</title>
 <link rel="stylesheet" href="./styles.css">
 
 <header class="topbar">
@@ -15,30 +15,61 @@
       <span class="net-pill">BNB Testnet · Chain 97</span>
     </a>
     <nav class="nav" aria-label="Primary navigation">
-      <a href="./SilentTerms-demo.html">Interactive Demo</a>
-      <a href="./setup-testnet.html" aria-current="page">Deploy &amp; Invite</a>
+      <a href="./SilentTerms-demo.html">Blind Escrow Demo</a>
+      <a href="./setup-testnet.html" aria-current="page">Deploy &amp; Fund</a>
       <a href="./testnet.html">Negotiate &amp; Settle</a>
     </nav>
   </div>
 </header>
 
+<section class="hero-band compact">
+  <div class="hero-inner">
+    <div class="eyebrow">Step 1 · Buyer Deployment, Faucet &amp; Blind Escrow Lock</div>
+    <h1>Deploy a Confidential Blind Escrow</h1>
+    <p class="lead">Bind invoice terms, parties, optional auditor, and encrypted <code>cUSDT</code> payouts into an on-chain commitment, fund the Blind Escrow, and share a tamper-proof invite link.</p>
+  </div>
+</section>
+
 <main class="page">
-  <section class="hero">
-    <div class="eyebrow">
-      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-      Step 1 · Buyer Deployment &amp; On-Chain Commitment
+  <div class="stepper" aria-label="Setup workflow progress">
+    <div class="stepper-item active" id="step-1"><span class="stepper-dot">1</span>Configure Terms</div>
+    <div class="stepper-item" id="step-2"><span class="stepper-dot">2</span>Simulate &amp; Deploy</div>
+    <div class="stepper-item" id="step-3"><span class="stepper-dot">3</span>Approve &amp; Lock cUSDT</div>
+    <div class="stepper-item" id="step-4"><span class="stepper-dot">4</span>Share Invite Link</div>
+  </div>
+
+  <div class="wallet-bar" aria-label="Wallet connection and testnet faucet">
+    <div class="wallet-info">
+      <strong id="wallet-address">Wallet: Not connected</strong>
+      <span class="role-pill" id="wallet-network">BNB Testnet (97)</span>
     </div>
-    <h1>Deploy a SilentTerms Instance</h1>
-    <p class="lead">Lock invoice terms, parties, optional auditor, and cUSDT settlement payouts into an on-chain commitment, then share a verified one-click invite link with your supplier.</p>
-  </section>
+    <div class="btn-row" style="margin-top:0">
+      <button type="button" id="connect-wallet" class="btn-hero-outline">Connect Wallet</button>
+      <button type="button" id="network" class="btn-hero-outline">Switch to BNB Testnet</button>
+      <button type="button" id="faucet-btn">Mint 25,000 Test cUSDT (Faucet)</button>
+    </div>
+  </div>
+  <output id="faucet-status" aria-live="polite" style="margin-bottom:1.25rem"></output>
 
-  <section class="card" aria-label="Wallets and invoice terms">
-    <h2>
-      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      Parties &amp; Invoice Schedule
-    </h2>
+  <section class="card" aria-label="Deployment mode and invoice terms">
+    <h2>1. Choose Protection Mode &amp; Parties</h2>
 
-    <div class="grid-2">
+    <div class="mode-grid" role="radiogroup" aria-label="Contract mode">
+      <label class="mode-card">
+        <span class="mode-top"><input type="radio" name="deploy-mode" value="escrow" checked> Blind Escrow (Recommended)</span>
+        <span class="mode-desc">Buyer locks max cUSDT up front; atomic supplier payout + automatic buyer refund.</span>
+      </label>
+      <label class="mode-card">
+        <span class="mode-top"><input type="radio" name="deploy-mode" value="settlement"> Direct cUSDT Settlement</span>
+        <span class="mode-desc">Pulls cUSDT from buyer on match via operator approval + safe retrySettlement().</span>
+      </label>
+      <label class="mode-card">
+        <span class="mode-top"><input type="radio" name="deploy-mode" value="base"> Matching Only</span>
+        <span class="mode-desc">Computes earliest encrypted date/discount overlap with no token transfer.</span>
+      </label>
+    </div>
+
+    <div class="grid-2" style="margin-top:0.5rem">
       <div>
         <label for="buyer">Buyer public address</label>
         <input id="buyer" class="mono" autocomplete="off" spellcheck="false" placeholder="0x…">
@@ -79,14 +110,9 @@
       </div>
     </div>
 
-    <label class="checkbox-row">
-      <input type="checkbox" id="enable-settlement">
-      <span>Enable cUSDT (ERC-7984) confidential settlement</span>
-    </label>
-
-    <div id="settlement-fields" class="subpanel" hidden>
-      <label for="cusdt-address">cUSDT (ERC-7984) token address on BNB Testnet</label>
-      <input id="cusdt-address" class="mono" value="0x45fc709230d9155525c60d41fa266d251d22c82b" autocomplete="off" spellcheck="false">
+    <div id="settlement-fields" class="subpanel">
+      <label for="cusdt-address" style="margin-top:0">cUSDT (ERC-7984) token address on BNB Testnet (with Faucet)</label>
+      <input id="cusdt-address" class="mono" value="0x52dce08fe67745f4861b72eee52c86ae3fd6a8ad" autocomplete="off" spellcheck="false">
       <div class="grid-2">
         <div>
           <label for="pay-1">Option 1 net payout (cUSDT)</label>
@@ -105,36 +131,30 @@
           <input id="pay-4" class="mono" value="9900" autocomplete="off">
         </div>
       </div>
-      <span class="helper">When enabled, the contract automatically settles the encrypted cUSDT payout once both parties submit (or executes an encrypted zero transfer on no-match).</span>
+      <span class="helper">In Blind Escrow mode, the buyer locks the highest payout (escrow cap) up front. On match, the supplier receives the matched net payout and the buyer receives the discount remainder automatically.</span>
     </div>
-
-    <span class="helper">The invoice reference and all four options are ABI-encoded into <code>termsCommitment</code> so the invite link cannot be tampered with unilaterally.</span>
 
     <div class="btn-row">
-      <button type="button" id="network" class="btn-secondary">Configure BNB Testnet in wallet</button>
       <button type="button" id="check">Check balances &amp; simulate deploy</button>
     </div>
-    <span class="helper">Preflight checks tBNB balances on both accounts and sets a test deadline two hours ahead of the current block.</span>
+    <span class="helper">Preflight verifies tBNB balances on both accounts and sets a test deadline two hours ahead of the current block.</span>
     <output id="preflight" aria-live="polite"></output>
   </section>
 
-  <section class="card" aria-label="Deploy contract">
-    <h2>
-      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-      Deploy &amp; Share Invite Link
-    </h2>
+  <section class="card" aria-label="Deploy contract and lock escrow">
+    <h2>2. Deploy, Lock Escrow &amp; Share Invite Link</h2>
     <div class="btn-row" style="margin-top:0">
       <button type="button" id="deploy" disabled>Deploy from buyer account</button>
     </div>
-    <span class="helper">Once preflight passes, this button opens a transaction confirmation in your wallet.</span>
     <output id="transaction" aria-live="polite"></output>
 
     <div id="invite-box" class="invite-box" hidden>
-      <label for="invite-url">One-click invite link for supplier</label>
+      <label for="invite-url" style="margin-top:0">Tamper-proof one-click invite link for supplier</label>
       <input id="invite-url" class="mono" type="text" readonly>
       <div class="btn-row">
         <button type="button" id="copy-invite">Copy invite link</button>
-        <button type="button" id="approve-operator" class="btn-secondary" hidden>Approve contract as cUSDT operator</button>
+        <button type="button" id="approve-operator" class="btn-navy" hidden>Approve cUSDT operator</button>
+        <button type="button" id="fund-escrow" hidden>Lock cUSDT in Blind Escrow</button>
         <a id="open-test" class="btn-link btn-secondary" href="./testnet.html">Open negotiation page</a>
         <button type="button" id="reset-deploy" class="btn-ghost">Deploy another invoice</button>
       </div>

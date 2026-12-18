@@ -24,6 +24,7 @@ export function compileSettlementContracts() {
     sources: {
       'ConfidentialUSDT.sol': { content: readFileSync(resolve(root, 'ConfidentialUSDT.sol'), 'utf8') },
       'SilentTermsSettlement.sol': { content: readFileSync(resolve(root, 'SilentTermsSettlement.sol'), 'utf8') },
+      'SilentTermsEscrow.sol': { content: readFileSync(resolve(root, 'SilentTermsEscrow.sol'), 'utf8') },
     },
     settings: {
       optimizer: { enabled: true, runs: 200 },
@@ -38,6 +39,7 @@ export function compileSettlementContracts() {
   }
   const cusdt = output.contracts['ConfidentialUSDT.sol'].ConfidentialUSDT;
   const settlement = output.contracts['SilentTermsSettlement.sol'].SilentTermsSettlement;
+  const escrow = output.contracts['SilentTermsEscrow.sol'].SilentTermsEscrow;
   mkdirSync(resolve(root, '.generated'), { recursive: true });
   writeFileSync(
     resolve(root, '.generated/ConfidentialUSDT.json'),
@@ -47,11 +49,16 @@ export function compileSettlementContracts() {
     resolve(root, '.generated/SilentTermsSettlement.json'),
     JSON.stringify({ abi: settlement.abi, bytecode: '0x' + settlement.evm.bytecode.object }, null, 2),
   );
-  return { cusdt, settlement };
+  writeFileSync(
+    resolve(root, '.generated/SilentTermsEscrow.json'),
+    JSON.stringify({ abi: escrow.abi, bytecode: '0x' + escrow.evm.bytecode.object }, null, 2),
+  );
+  return { cusdt, settlement, escrow };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { cusdt, settlement } = compileSettlementContracts();
+  const { cusdt, settlement, escrow } = compileSettlementContracts();
   console.log('Compiled ConfidentialUSDT (bytecode bytes:', cusdt.evm.bytecode.object.length / 2, ')');
   console.log('Compiled SilentTermsSettlement (bytecode bytes:', settlement.evm.bytecode.object.length / 2, ')');
+  console.log('Compiled SilentTermsEscrow (bytecode bytes:', escrow.evm.bytecode.object.length / 2, ')');
 }

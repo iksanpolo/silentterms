@@ -46,6 +46,16 @@ contract ConfidentialUSDT is IERC7984 {
         FHE.allow(updated, to);
     }
 
+    /// Public BNB Testnet faucet (Chain ID 97 only): lets any judge or tester mint 25,000 test cUSDT in one click.
+    function claimTestTokens() external {
+        require(block.chainid == 97, "Testnet only");
+        uint64 faucetAmount = 25_000_000_000; // 25,000 cUSDT (6 decimals)
+        euint64 updated = FHE.add(balances[msg.sender], FHE.asEuint64(faucetAmount));
+        balances[msg.sender] = updated;
+        FHE.allowThis(updated);
+        FHE.allow(updated, msg.sender);
+    }
+
     function confidentialBalanceOf(address account) external view returns (euint64) {
         return balances[account];
     }
