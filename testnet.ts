@@ -187,7 +187,7 @@ function showInvoiceStatus(invoice: Awaited<ReturnType<typeof state>>) {
   updateStepper(invoice);
   updateWalletRoleBanner();
   const modeTag = invoice.isEscrow
-    ? 'Blind Escrow (cUSDT)'
+    ? 'Match Vault (cUSDT)'
     : invoice.token !== zeroAddress
       ? 'Direct cUSDT Settlement'
       : 'Matching Only';
@@ -198,17 +198,17 @@ function showInvoiceStatus(invoice: Awaited<ReturnType<typeof state>>) {
   if (invoice.token !== zeroAddress) {
     settlementPanel.hidden = false;
     settlementTitle.textContent = invoice.isEscrow
-      ? '3. Blind Escrow Vault (ERC-7984 cUSDT)'
+      ? '3. SilentTerms Match Vault (ERC-7984 cUSDT)'
       : '3. cUSDT (ERC-7984) Confidential Settlement';
     const payoutLine = invoice.netPayouts
       ? `\nOn-chain net payouts: Opt 1: ${formatCUSDT(invoice.netPayouts[0])} · Opt 2: ${formatCUSDT(invoice.netPayouts[1])} · Opt 3: ${formatCUSDT(invoice.netPayouts[2])} · Opt 4: ${formatCUSDT(invoice.netPayouts[3])} cUSDT`
       : '';
     const escrowLine = invoice.isEscrow
-      ? `\nBlind Escrow Cap: ${formatCUSDT(invoice.escrowCap ?? 0n)} cUSDT · Vault status: ${invoice.escrowFunded ? 'Funded & Locked' : 'Not funded yet'}${invoice.expiredRefunded ? ' · Expired refund claimed' : ''}`
+      ? `\nMatch Vault Cap: ${formatCUSDT(invoice.escrowCap ?? 0n)} cUSDT · Vault status: ${invoice.escrowFunded ? 'Funded & Locked' : 'Not funded yet'}${invoice.expiredRefunded ? ' · Expired return claimed' : ''}`
       : '';
     settlementMeta.textContent = `cUSDT Token: ${invoice.token}\nBuyer cUSDT operator: ${invoice.operatorApproved ? 'Approved' : 'Not approved yet'}${escrowLine}${payoutLine}`;
     settlementHelp.textContent = invoice.isEscrow
-      ? 'Buyer approves operator and locks cUSDT into Blind Escrow up front. On match, supplier receives the encrypted net payout and buyer automatically receives the discount refund (or 100% refund on no-match / expiry).'
+      ? 'Buyer approves operator and locks cUSDT into the Match Vault up front. On match, supplier receives the encrypted net payout and buyer automatically receives the unused remainder (or 100% return on no-match / expiry).'
       : 'Buyer approves this contract as cUSDT operator before finalization. If buyer balance was insufficient at finalization, buyer can top up and click Retry settlement with zero double-spend risk.';
     btnFundEscrow.hidden = !invoice.isEscrow;
     btnRefundExpired.hidden = !invoice.isEscrow;
@@ -440,7 +440,7 @@ async function run(action: string | undefined) {
       throw new Error('Check the box to confirm the invoice reference and 4 options first.');
     }
     if (invoice.isEscrow && !invoice.escrowFunded) {
-      throw new Error('Buyer must lock cUSDT into Blind Escrow before submitting preferences.');
+      throw new Error('Buyer must lock cUSDT into the Match Vault before submitting preferences.');
     }
     if (invoice.finalized || invoice.expired) {
       throw new Error('This instance is no longer accepting submissions.');
@@ -473,26 +473,26 @@ async function run(action: string | undefined) {
   }
 
   if (action === 'fund-escrow') {
-    if (!invoice.isEscrow) throw new Error('This contract is not a Blind Escrow instance.');
-    if (account.toLowerCase() !== invoice.buyer.toLowerCase()) throw new Error('Only the buyer can fund the Blind Escrow.');
+    if (!invoice.isEscrow) throw new Error('This contract is not a Match Vault instance.');
+    if (account.toLowerCase() !== invoice.buyer.toLowerCase()) throw new Error('Only the buyer can fund the Match Vault.');
     const hash = await client.writeContract({ ...contract, account, functionName: 'fundEscrow', args: [] });
-    if (generation === requestedGeneration) settlementStatus.textContent = 'Locking cUSDT in Blind Escrow: ' + hash;
+    if (generation === requestedGeneration) settlementStatus.textContent = 'Locking cUSDT in Match Vault: ' + hash;
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
     if (generation === requestedGeneration) {
-      settlementStatus.textContent = (receipt.status === 'success' ? 'Blind Escrow funded & locked: ' : 'Funding failed: ') + hash;
+      settlementStatus.textContent = (receipt.status === 'success' ? 'Match Vault funded & locked: ' : 'Funding failed: ') + hash;
     }
     showInvoiceStatus(await state(address));
     return;
   }
 
   if (action === 'refund-expired') {
-    if (!invoice.isEscrow) throw new Error('This contract is not a Blind Escrow instance.');
-    if (account.toLowerCase() !== invoice.buyer.toLowerCase()) throw new Error('Only the buyer can claim expired escrow refund.');
+    if (!invoice.isEscrow) throw new Error('This contract is not a Match Vault instance.');
+    if (account.toLowerCase() !== invoice.buyer.toLowerCase()) throw new Error('Only the buyer can reclaim expired vault funds.');
     const hash = await client.writeContract({ ...contract, account, functionName: 'refundExpired', args: [] });
-    if (generation === requestedGeneration) settlementStatus.textContent = 'Reclaiming expired Blind Escrow: ' + hash;
+    if (generation === requestedGeneration) settlementStatus.textContent = 'Reclaiming expired Match Vault funds: ' + hash;
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
     if (generation === requestedGeneration) {
-      settlementStatus.textContent = (receipt.status === 'success' ? 'Expired Blind Escrow refunded to buyer: ' : 'Refund failed: ') + hash;
+      settlementStatus.textContent = (receipt.status === 'success' ? 'Expired Match Vault funds returned to buyer: ' : 'Reclaim failed: ') + hash;
     }
     showInvoiceStatus(await state(address));
     return;

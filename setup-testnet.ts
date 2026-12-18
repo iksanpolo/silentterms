@@ -253,7 +253,7 @@ async function simulate(candidate: PreparedDeploy) {
   const estimate = gas * gasPrice;
   if (buyerBalance <= estimate) throw new Error('Buyer balance is insufficient for the estimated deploy gas.');
   const label = candidate.mode === 'escrow'
-    ? 'SilentTermsEscrow (Blind Escrow · Lock cUSDT + Auto-Refund)'
+    ? 'SilentTerms Match Vault (Lock cUSDT + Automatic Return)'
     : candidate.mode === 'settlement'
       ? 'SilentTermsSettlement (Direct cUSDT ERC-7984)'
       : 'SilentTerms (Matching Only)';
@@ -291,7 +291,7 @@ async function verifyReceipt(tx: Hash, mode: DeployMode, terms: InviteTerms) {
   approveOperatorButton.hidden = token === zeroAddress;
   fundEscrowButton.hidden = mode !== 'escrow';
   copyStatus.textContent = mode === 'escrow'
-    ? 'Blind Escrow deployed. Next: (1) Approve cUSDT operator, (2) Lock cUSDT in Blind Escrow, then share the invite link.'
+    ? 'Match Vault deployed. Next: (1) Approve cUSDT operator, (2) Lock cUSDT in Match Vault, then share the invite link.'
     : mode === 'settlement'
       ? 'cUSDT settlement contract is live. Click "Approve cUSDT operator" from the buyer account before finalization.'
       : 'Matching contract deployed. Share the verified invite link with your counterparty.';
@@ -452,7 +452,7 @@ fundEscrowButton.addEventListener('click', () => void perform(copyStatus, async 
   if (await wallet.getChainId() !== chain.id) throw new Error('Switch your wallet to BNB Testnet (97).');
   const [account] = await wallet.requestAddresses();
   if (!account || getAddress(account) !== deployedContract.buyer) {
-    throw new Error('Select the buyer account in your wallet to lock cUSDT in Blind Escrow.');
+    throw new Error('Select the buyer account in your wallet to lock cUSDT in the Match Vault.');
   }
   const txHash = await wallet.writeContract({
     address: deployedContract.address,
@@ -461,11 +461,11 @@ fundEscrowButton.addEventListener('click', () => void perform(copyStatus, async 
     functionName: 'fundEscrow',
     args: [],
   });
-  copyStatus.textContent = 'Locking encrypted cUSDT into Blind Escrow · ' + txHash;
+  copyStatus.textContent = 'Locking encrypted cUSDT into Match Vault · ' + txHash;
   const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash, timeout: 60_000 });
   copyStatus.textContent = receipt.status === 'success'
-    ? 'Blind Escrow funded & locked! Share the invite link with your supplier: ' + txHash
-    : 'Blind Escrow funding failed: ' + txHash;
+    ? 'Match Vault funded & locked! Share the invite link with your supplier: ' + txHash
+    : 'Match Vault funding failed: ' + txHash;
   if (receipt.status === 'success') setStepper(4);
 }));
 

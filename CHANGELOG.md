@@ -2,6 +2,14 @@
 
 All notable changes to SilentTerms are documented in this file.
 
+## [3.0.0] - 2026-12-18
+
+### Complete Brand Separation, Dedicated Marketing Landing Page & Motion Simulator
+- **SilentTerms Match Vault rebrand**: Replaced all user-facing "Escrow" / "Blind Escrow" terminology with **SilentTerms Match Vault** across `index.html`, `SilentTerms-demo.html`, `setup-testnet.html`, `testnet.html`, `setup-testnet.ts`, and `testnet.ts` while preserving full ABI compatibility with deployed BNB Testnet contracts.
+- **Dedicated marketing landing page (`index.html`)**: Separated marketing from interactive tools. Added four custom editorial trust illustrations (`hero-vault-trust.jpg`, `auditor-peace-of-mind.jpg`, `privacy-shield-comfort.jpg`, `global-commerce-trust.jpg`), crisp inline SVG icons, authored hero sealed-match motion graphic, honest visibility breakdown, v2.0 testnet proof panel, and FAQ accordion.
+- **Creative motion simulator (`SilentTerms-demo.html`)**: Separated into its own page with an animated **Match Vault Motion Stage** (rotating FHE rings, live encrypted packet beams, simultaneous payout + return settlement beams), interactive role tabs (`Supplier`, `Buyer`, `Auditor`, `Public Observer`), and live-flashing **Simulated BscScan X-Ray**.
+- **Anti-slop craft**: Built with `impeccable`, `frontend-design`, and `ui-ux-pro-max` standards (zero ALL-CAPS eyebrows, zero gradient text, zero emoji icons, high-contrast institutional navy & emerald palette, `Plus Jakarta Sans` + `IBM Plex Mono`, full `prefers-reduced-motion` support).
+
 ## [2.0.0] - 2026-12-18
 
 ### Major Features ("Make Confidentiality Essential to the Use Case")

@@ -1,476 +1,453 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SilentTerms · Confidential B2B Blind Escrow on BNB Chain (Zama FHE)</title>
-<link rel="stylesheet" href="./styles.css">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive Match Vault Simulator — SilentTerms</title>
+  <meta name="description" content="Try both sides of an encrypted early-payment invoice deal with animated Zama FHE Match Vault visualization and simulated BscScan X-Ray." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-mark" href="./index.html" aria-label="SilentTerms home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span>SilentTerms</span>
+      </a>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="./SilentTerms-demo.html">
-      <span class="brand-icon" aria-hidden="true">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      </span>
-      <span>SilentTerms</span>
-      <span class="net-pill">BNB Testnet · Zama FHE</span>
-    </a>
-    <nav class="nav" aria-label="Primary navigation">
-      <a href="./SilentTerms-demo.html" aria-current="page">Blind Escrow Demo</a>
-      <a href="./setup-testnet.html">Deploy &amp; Fund</a>
-      <a href="./testnet.html">Negotiate &amp; Settle</a>
-    </nav>
-  </div>
-</header>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./index.html">Home</a>
+        <a href="./SilentTerms-demo.html" class="active">Simulator</a>
+        <a href="./setup-testnet.html">Create Match Vault</a>
+        <a href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Live Testnet Vault</a>
+      </nav>
 
-<section class="hero-band">
-  <div class="hero-inner hero-grid">
-    <div>
-      <div class="eyebrow">
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        Confidential B2B Escrow · Powered by Zama FHE &amp; ERC-7984
-      </div>
-      <h1>Never negotiate or settle B2B terms exposed on-chain.</h1>
-      <p class="lead">Traditional blockchains expose your invoice discounts, cash-flow urgency, and failed deals to every competitor. SilentTerms is a <strong>Blind Escrow</strong> where Zama FHE matches encrypted terms and releases confidential <code>cUSDT</code> without any human intermediary seeing your price floor.</p>
-      <ul class="hero-bullets">
-        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Confidentiality is essential: rejected options &amp; margins are never decrypted on-chain</li>
-        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Buyer locks testnet <code>cUSDT</code> up front; atomic supplier payout + automatic buyer refund</li>
-        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Receipt parity on tested runs: match &amp; no-match emit 87/87 matching event signatures (0-gas delta)</li>
-      </ul>
-      <div class="btn-row">
-        <a class="btn-link" href="./setup-testnet.html">Launch Blind Escrow &rarr;</a>
-        <a class="btn-link btn-hero-outline" href="#simulator">Try Live X-Ray Demo &darr;</a>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" href="./setup-testnet.html">Deploy on BNB Testnet</a>
       </div>
     </div>
+  </header>
 
-    <div class="deal-widget" aria-label="Quick-start Blind Escrow calculator">
-      <h2>Start a Confidential Deal</h2>
-      <p class="helper">Configure a B2B Blind Escrow in seconds on BNB Smart Chain Testnet.</p>
-      <label for="qs-mode">Protection mode</label>
-      <select id="qs-mode">
-        <option value="escrow">Blind Escrow (Lock cUSDT + Auto-Refund)</option>
-        <option value="settlement">Direct cUSDT Settlement (ERC-7984)</option>
-        <option value="base">Confidential Matching Only</option>
-      </select>
-      <label for="qs-amount">Invoice face value (cUSDT)</label>
-      <input id="qs-amount" class="mono" type="text" value="10000" inputmode="decimal">
-      <div class="helper" id="qs-preview">Escrow cap: <strong>9,900 cUSDT</strong> · Auto-calculated net payouts (5% / 3% / 2% / 1%): 9,500 / 9,700 / 9,800 / 9,900 cUSDT.</div>
-      <div class="btn-row">
-        <a id="qs-launch" class="btn-link" style="width:100%" href="./setup-testnet.html?mode=escrow&amount=10000">Get Started on BNB Testnet &rarr;</a>
-      </div>
+  <section class="app-page-header">
+    <div class="container">
+      <h1>Interactive Match Vault Simulator</h1>
+      <p>
+        Experience both sides of a $10,000 B2B invoice without connecting a wallet. Submit encrypted choices as Supplier and Buyer, watch the Match Vault clear in ciphertext, and inspect what the public sees on BscScan.
+      </p>
     </div>
-  </div>
-</section>
-
-<div class="trust-bar" aria-label="Verified Zama FHE and BNB Testnet guarantees">
-  <div class="trust-inner">
-    <div class="trust-item">
-      <span class="trust-val">Encrypted Terms</span>
-      <span class="trust-lbl">Choices, outcomes &amp; actual cUSDT transfers via Zama FHE</span>
-    </div>
-    <div class="trust-item">
-      <span class="trust-val">87 / 87 Logs · 0 Gas Δ</span>
-      <span class="trust-lbl">Matching event signature order &amp; gas on tested Blind Escrow runs</span>
-    </div>
-    <div class="trust-item">
-      <span class="trust-val">0% Middleman Fee</span>
-      <span class="trust-lbl">Smart-contract Blind Escrow vs. 1–3% legacy fees</span>
-    </div>
-    <div class="trust-item">
-      <span class="trust-val">Auditor ACL</span>
-      <span class="trust-lbl">Optional read-only auditor decryption</span>
-    </div>
-  </div>
-</div>
-
-<main class="page">
-  <section class="section-head">
-    <h2>Why Confidentiality Is Essential to This Use Case</h2>
-    <p>Without Fully Homomorphic Encryption, on-chain B2B negotiation and escrow break down commercially. Zama FHE is not an add-on — it makes public-chain Blind Escrow practical without exposing bids to competitors or middlemen.</p>
   </section>
 
-  <div class="usecase-grid" aria-label="Why confidentiality is essential">
-    <div class="usecase-card">
-      <span class="usecase-tag">Risk 1 · Eliminated by FHE</span>
-      <h3>No Margin or Floor Leakage</h3>
-      <p>On a transparent chain, submitting acceptable discount tiers reveals your walk-away price to counterparties and competitors. FHE computes the earliest overlap without ever decrypting rejected options.</p>
-    </div>
-    <div class="usecase-card">
-      <span class="usecase-tag">Risk 2 · Eliminated by FHE</span>
-      <h3>No Cash-Flow Distress Signaling</h3>
-      <p>Publicly offering steep early-pay discounts or failing a negotiation signals liquidity stress to lenders and rivals. SilentTerms executes identical branchless FHE transfers on both match and no-match.</p>
-    </div>
-    <div class="usecase-card">
-      <span class="usecase-tag">Risk 3 · Eliminated by FHE</span>
-      <h3>No Intermediary Surveillance</h3>
-      <p>Centralized escrow and dynamic discounting platforms see every party's bid and hold custody of funds. SilentTerms replaces the middleman with a cryptographic Blind Escrow smart contract.</p>
-    </div>
-  </div>
+  <main class="section" style="padding-top:32px;padding-bottom:64px">
+    <div class="container">
 
-  <section class="section-head" style="margin-top:2rem">
-    <h2>How SilentTerms Blind Escrow Works (5 Steps)</h2>
-    <p>Built on the familiar 5-step safety of global escrow, upgraded with Zama FHE so neither the public nor any middleman can see your terms.</p>
-  </section>
-
-  <div class="steps-5" aria-label="Five-step Blind Escrow flow">
-    <div class="step-card">
-      <span class="step-num">1</span>
-      <h3>Agree on 4 Terms</h3>
-      <p>Buyer locks invoice ref, 4 date/discount tiers, cUSDT payouts, and optional auditor into an on-chain commitment.</p>
-    </div>
-    <div class="step-card">
-      <span class="step-num">2</span>
-      <h3>Buyer Locks cUSDT</h3>
-      <p>Buyer deposits encrypted max payout into Blind Escrow so Supplier knows funds are secured up front.</p>
-    </div>
-    <div class="step-card">
-      <span class="step-num">3</span>
-      <h3>Encrypt Choices</h3>
-      <p>Both parties privately select up to 3 acceptable options. Inputs stay encrypted client-side via Zama SDK.</p>
-    </div>
-    <div class="step-card">
-      <span class="step-num">4</span>
-      <h3>FHE Finds Overlap</h3>
-      <p>Contract computes the earliest mutual option homomorphically — zero reverts, zero leaked bids.</p>
-    </div>
-    <div class="step-card">
-      <span class="step-num">5</span>
-      <h3>Payout + Refund</h3>
-      <p>Supplier receives encrypted net payout; Buyer automatically gets the discount difference (or 100% on no-match).</p>
-    </div>
-  </div>
-
-  <section id="simulator" class="card" aria-label="Interactive Blind Escrow simulator with live BscScan X-Ray">
-    <div class="card-header">
-      <div>
-        <h2>
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          Interactive Simulator + Simulated BscScan X-Ray
-        </h2>
-        <span class="helper">Local simulation with sample handles: test Supplier, Buyer, Auditor, and Observer on the left while previewing what a public explorer sees on the right (live BNB Testnet proofs are linked below).</span>
-      </div>
-      <div style="min-width:210px">
-        <label for="role" style="margin-top:0">Active view</label>
-        <select id="role">
-          <option value="supplier">Supplier</option>
-          <option value="buyer">Buyer</option>
-          <option value="auditor">Auditor (Read-only)</option>
-          <option value="observer">Observer (Unauthorized)</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="xray-grid">
-      <div>
-        <form id="preferences">
-          <p class="helper" style="margin-top:0">Sample Invoice <code>ST-001</code> ($10,000 · Blind Escrow locked: 9,900 cUSDT). Select up to three options (max-3 rule preserves counterparty ambiguity).</p>
-          <div class="options-grid">
-            <label class="option-card"><input type="checkbox" value="1"> <span>17 Dec 2026 · 5% discount (9,500 cUSDT)</span></label>
-            <label class="option-card"><input type="checkbox" value="2"> <span>24 Dec 2026 · 3% discount (9,700 cUSDT)</span></label>
-            <label class="option-card"><input type="checkbox" value="4"> <span>31 Dec 2026 · 2% discount (9,800 cUSDT)</span></label>
-            <label class="option-card"><input type="checkbox" value="8"> <span>16 Jan 2027 · 1% discount (9,900 cUSDT)</span></label>
+      <!-- ANIMATED MATCH VAULT CHAMBER -->
+      <section id="chamber" class="vault-chamber-card" aria-label="Animated SilentTerms Match Vault chamber">
+        <div class="chamber-top">
+          <div>
+            <strong style="font-size:1.02rem;color:#ffffff">SilentTerms Match Vault Motion Stage</strong>
+            <div style="font-size:0.84rem;color:#b6c6de">Sample invoice: $10,000 USD · Vault cap held: 9,900 test cUSDT · Local simulation</div>
           </div>
-          <div class="btn-row">
-            <button type="submit">
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              Lock selection
+          <span id="chamber-pill" class="chamber-status-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="chamber-phase-text">Vault funded · Awaiting encrypted choices</span>
+          </span>
+        </div>
+
+        <svg class="chamber-svg" viewBox="0 0 900 210" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated diagram of Supplier, Zama FHE Match Vault Core, and Buyer">
+          <defs>
+            <linearGradient id="beamEmerald" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#12b886" stop-opacity="0.25"/>
+              <stop offset="50%" stop-color="#12b886" stop-opacity="1"/>
+              <stop offset="100%" stop-color="#8ce9c9" stop-opacity="0.9"/>
+            </linearGradient>
+            <linearGradient id="beamAmber" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#e9c46a" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#12b886" stop-opacity="0.35"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Background subtle guide rails -->
+          <path id="path-sup-in" d="M 205 78 C 280 78, 315 95, 372 100" stroke="#233c66" stroke-width="2" fill="none"/>
+          <path id="path-buy-in" d="M 695 78 C 620 78, 585 95, 528 100" stroke="#233c66" stroke-width="2" fill="none"/>
+          <path id="path-sup-out" d="M 372 118 C 315 124, 280 144, 205 144" stroke="url(#beamEmerald)" stroke-width="2.5" fill="none" class="settlement-beam"/>
+          <path id="path-buy-out" d="M 528 118 C 585 124, 620 144, 695 144" stroke="url(#beamAmber)" stroke-width="2.5" fill="none" class="settlement-beam"/>
+
+          <!-- Animated incoming ciphertext packets -->
+          <circle r="6" fill="#12b886" class="packet-dot packet-supplier">
+            <animateMotion dur="2.1s" repeatCount="indefinite" path="M 205 78 C 280 78, 315 95, 372 100"/>
+          </circle>
+          <circle r="6" fill="#63b3ed" class="packet-dot packet-buyer">
+            <animateMotion dur="2.1s" repeatCount="indefinite" path="M 695 78 C 620 78, 585 95, 528 100"/>
+          </circle>
+
+          <!-- Supplier Node (Left) -->
+          <rect x="20" y="42" width="185" height="126" rx="16" fill="#0f1e38" stroke="#2d4c7c" stroke-width="1.4"/>
+          <text x="40" y="72" fill="#8ce9c9" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">SUPPLIER</text>
+          <text x="40" y="96" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" id="node-sup-state">Ready to choose</text>
+          <text x="40" y="118" fill="#b6c6de" font-family="IBM Plex Mono, monospace" font-size="11" id="node-sup-sub">Encrypted mask: pending</text>
+          <text x="40" y="148" fill="#8ce9c9" font-family="IBM Plex Mono, monospace" font-size="11" id="node-sup-payout">Payout: —</text>
+
+          <!-- Central Zama FHE Match Vault Core -->
+          <g class="chamber-core-glow">
+            <circle cx="450" cy="105" r="74" fill="rgba(18, 184, 134, 0.08)"/>
+          </g>
+          <circle cx="450" cy="105" r="68" stroke="#12b886" stroke-opacity="0.38" stroke-width="1.4" stroke-dasharray="10 8" class="chamber-ring-outer"/>
+          <circle cx="450" cy="105" r="54" stroke="#8ce9c9" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="5 6" class="chamber-ring-inner"/>
+          <circle cx="450" cy="105" r="44" fill="#0d8a6a" stroke="#8ce9c9" stroke-width="1.6"/>
+          <text x="450" y="100" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="800">MATCH</text>
+          <text x="450" y="117" text-anchor="middle" fill="#e3f7f0" font-family="IBM Plex Mono, monospace" font-size="10.5" id="core-label">FHE VAULT</text>
+
+          <!-- Labels on rails -->
+          <text x="286" y="68" text-anchor="middle" fill="#9fb3cf" font-family="IBM Plex Mono, monospace" font-size="10">euint8 ciphertext</text>
+          <text x="614" y="68" text-anchor="middle" fill="#9fb3cf" font-family="IBM Plex Mono, monospace" font-size="10">euint8 ciphertext</text>
+          <text x="286" y="164" text-anchor="middle" fill="#8ce9c9" font-family="IBM Plex Mono, monospace" font-size="10">ERC-7984 payout</text>
+          <text x="614" y="164" text-anchor="middle" fill="#f3d18d" font-family="IBM Plex Mono, monospace" font-size="10">ERC-7984 return</text>
+
+          <!-- Buyer Node (Right) -->
+          <rect x="695" y="42" width="185" height="126" rx="16" fill="#0f1e38" stroke="#2d4c7c" stroke-width="1.4"/>
+          <text x="715" y="72" fill="#90cdf4" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">BUYER</text>
+          <text x="715" y="96" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" id="node-buy-state">9,900 cUSDT held</text>
+          <text x="715" y="118" fill="#b6c6de" font-family="IBM Plex Mono, monospace" font-size="11" id="node-buy-sub">Encrypted mask: pending</text>
+          <text x="715" y="148" fill="#f3d18d" font-family="IBM Plex Mono, monospace" font-size="11" id="node-buy-refund">Return: —</text>
+        </svg>
+      </section>
+
+      <!-- SIMULATOR WORKSPACE + X-RAY -->
+      <div class="sim-workspace">
+        <section class="surface-card" aria-label="Role controls">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+            <h2 style="margin:0;font-size:1.3rem">Switch Role &amp; Submit Encrypted Choices</h2>
+            <label for="role" class="hidden">Viewing as</label>
+            <select id="role" aria-label="Viewing as" style="display:none">
+              <option value="supplier">Supplier</option>
+              <option value="buyer">Buyer</option>
+              <option value="auditor">Auditor (Read-only)</option>
+              <option value="observer">Public Observer</option>
+            </select>
+          </div>
+
+          <div class="role-tabs" role="tablist" aria-label="Select participant role">
+            <button type="button" class="role-tab active" data-role="supplier" role="tab" aria-selected="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Supplier
+            </button>
+            <button type="button" class="role-tab" data-role="buyer" role="tab" aria-selected="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              Buyer
+            </button>
+            <button type="button" class="role-tab" data-role="auditor" role="tab" aria-selected="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+              Auditor (Read-only)
+            </button>
+            <button type="button" class="role-tab" data-role="observer" role="tab" aria-selected="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              Public Observer
             </button>
           </div>
-        </form>
 
-        <output id="result" class="result-banner" aria-live="polite"></output>
+          <p class="helper" style="margin-top:0">
+            Select up to <strong>three</strong> early-payment options you would accept. The Match Vault picks the earliest shared option in priority order without revealing unshared options.
+          </p>
 
-        <div class="btn-row">
-          <button type="button" id="expire" class="btn-ghost">Simulate deadline passed</button>
-          <button type="button" id="reset" class="btn-secondary">Reset demo</button>
-        </div>
+          <form id="preferences">
+            <div class="options-stack">
+              <label class="option-row">
+                <input type="checkbox" value="1" />
+                <span class="option-meta">
+                  <strong>17 Dec 2026 · 5% discount</strong>
+                  <span>Net payout: 9,500 cUSDT to Supplier · 400 cUSDT returned to Buyer</span>
+                </span>
+              </label>
+              <label class="option-row">
+                <input type="checkbox" value="2" />
+                <span class="option-meta">
+                  <strong>24 Dec 2026 · 3% discount</strong>
+                  <span>Net payout: 9,700 cUSDT to Supplier · 200 cUSDT returned to Buyer</span>
+                </span>
+              </label>
+              <label class="option-row">
+                <input type="checkbox" value="4" />
+                <span class="option-meta">
+                  <strong>31 Dec 2026 · 2% discount</strong>
+                  <span>Net payout: 9,800 cUSDT to Supplier · 100 cUSDT returned to Buyer</span>
+                </span>
+              </label>
+              <label class="option-row">
+                <input type="checkbox" value="8" />
+                <span class="option-meta">
+                  <strong>07 Jan 2027 · 1% discount</strong>
+                  <span>Net payout: 9,900 cUSDT to Supplier · 0 cUSDT returned to Buyer</span>
+                </span>
+              </label>
+            </div>
 
-        <span class="helper">All dates are in UTC. Original due date: 15 Feb 2027. A matched outcome may still imply that earlier options were not accepted by the counterparty.</span>
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Encrypt &amp; Submit Selection
+              </button>
+            </div>
+          </form>
+
+          <div class="action-row" style="margin-top:12px">
+            <button type="button" id="expire" class="btn btn-outline btn-sm">Simulate Deadline Passed</button>
+            <button type="button" id="reset" class="btn btn-outline btn-sm">Reset Simulator</button>
+          </div>
+
+          <div id="result" class="status-banner" role="status" aria-live="polite"></div>
+        </section>
+
+        <!-- SIMULATED BSCSCAN X-RAY -->
+        <aside class="xray-panel" aria-label="Simulated BscScan public explorer view">
+          <div class="xray-header">
+            <h3>Simulated BscScan X-Ray</h3>
+            <span class="xray-chip" id="xray-phase">VAULT FUNDED</span>
+          </div>
+          <p style="margin:0 0 14px;font-size:0.84rem;color:#b6c6de">
+            Illustrative local handles showing what an outside observer sees on a public block explorer. Compare with our <a href="./index.html#testnet-proof" style="color:#8ce9c9">verified v2.0 testnet receipts</a>.
+          </p>
+          <div class="xray-rows">
+            <div class="xray-item" id="xray-row-vault">
+              <span class="xray-key">Match Vault Balance (cUSDT)</span>
+              <span class="xray-val" id="xray-vault">9,900 cUSDT held · handle 0x9c4e…21af (euint64)</span>
+            </div>
+            <div class="xray-item" id="xray-row-sup">
+              <span class="xray-key">Supplier Encrypted Bitmask</span>
+              <span class="xray-val" id="xray-sup">Not submitted yet</span>
+            </div>
+            <div class="xray-item" id="xray-row-buy">
+              <span class="xray-key">Buyer Encrypted Bitmask</span>
+              <span class="xray-val" id="xray-buy">Not submitted yet</span>
+            </div>
+            <div class="xray-item" id="xray-row-transfer">
+              <span class="xray-key">Confidential Transfers (ERC-7984)</span>
+              <span class="xray-val" id="xray-transfer">Pending both encrypted submissions</span>
+            </div>
+            <div class="xray-item" id="xray-row-parity">
+              <span class="xray-key">Observer Side-Channel Check</span>
+              <span class="xray-val" id="xray-parity">Match &amp; no-match emit identical public structure (v2.0 testnet: 87/87 topic0, 0-gas delta)</span>
+            </div>
+          </div>
+
+          <div class="action-row" style="margin-top:18px">
+            <a class="btn btn-primary btn-sm" href="./setup-testnet.html">Try Live on BNB Testnet</a>
+            <a class="btn btn-ghost-dark btn-sm" href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Inspect Live Vault</a>
+          </div>
+        </aside>
       </div>
-
-      <aside class="xray-terminal" aria-label="Simulated BscScan X-Ray public observer view">
-        <div class="xray-header">
-          <span class="xray-title">Simulated BscScan X-Ray · Sample Handles</span>
-          <span class="xray-pill" id="xray-phase">WAITING</span>
-        </div>
-        <div class="xray-kv">
-          <div class="xray-row">
-            <span class="xray-key">Escrow Vault Status (Public)</span>
-            <span class="xray-val" id="xray-escrow">Locked · encrypted euint64 handle</span>
-          </div>
-          <div class="xray-row">
-            <span class="xray-key">Submitted Ciphertexts (euint8)</span>
-            <span class="xray-val enc" id="xray-handles">0 of 2 encrypted bitmasks submitted</span>
-          </div>
-          <div class="xray-row">
-            <span class="xray-key">Atomic ERC-7984 Transfers (Supplier + Refund)</span>
-            <span class="xray-val enc" id="xray-transfer">Pending finalization</span>
-          </div>
-          <div class="xray-row">
-            <span class="xray-key">What Competitors / Observers Learn</span>
-            <span class="xray-val warn" id="xray-leak">Zero price, discount, or match/no-match signal.</span>
-          </div>
-        </div>
-      </aside>
     </div>
-  </section>
+  </main>
 
-  <section class="section-head" style="margin-top:2rem">
-    <h2>Global Enterprise Use Cases</h2>
-    <p>From trillion-dollar supply chain finance to high-value cross-border escrow, any two-party deal where price secrecy and payment certainty both matter can run on SilentTerms.</p>
-  </section>
-
-  <div class="usecase-grid">
-    <div class="usecase-card">
-      <span class="usecase-tag">$1T+ Global Market</span>
-      <h3>B2B Dynamic Discounting</h3>
-      <p>Enterprise buyers &amp; suppliers negotiate early-payment discounts privately without exposing working-capital urgency or paying centralized SCF platform fees.</p>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>SilentTerms</strong> — Interactive Match Vault Simulator (Local Browser Demo · No Wallet Required)</span>
+      <div class="footer-links">
+        <a href="./index.html">Back to Home</a>
+        <a href="./setup-testnet.html">Create Match Vault</a>
+        <a href="https://github.com/iksanpolo/silentterms" target="_blank" rel="noopener">GitHub</a>
+      </div>
     </div>
-    <div class="usecase-card">
-      <span class="usecase-tag">Cross-Border Trade</span>
-      <h3>Confidential Trade Escrow</h3>
-      <p>Importers lock encrypted testnet cUSDT up front; exporters verify locked funds via FHE ACL before shipping while keeping unit pricing hidden from rival distributors.</p>
-    </div>
-    <div class="usecase-card">
-      <span class="usecase-tag">High-Value Assets</span>
-      <h3>Domains, IP &amp; M&amp;A Deals</h3>
-      <p>Negotiate confidential price tiers and settle privately without leaking valuation floors to public markets — with optional auditor decryption for tax &amp; legal compliance.</p>
-    </div>
-  </div>
-
-  <section class="card" aria-label="Enterprise comparison table">
-    <h2>Traditional Escrow &amp; SCF vs. SilentTerms Blind Escrow</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Capability</th>
-            <th>Centralized (Escrow.com, C2FO, SAP Taulia)</th>
-            <th>Public ERC-20 Smart Escrow</th>
-            <th>SilentTerms (Zama FHE Blind Escrow)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Funds locked before delivery / negotiation</td>
-            <td><span class="tag-visible">Custodial bank</span></td>
-            <td><span class="tag-encrypted">Smart contract</span></td>
-            <td><span class="tag-encrypted">Encrypted cUSDT contract</span></td>
-          </tr>
-          <tr>
-            <td>Hides acceptable discount floor from counterparty</td>
-            <td><span class="tag-visible">Platform sees all bids</span></td>
-            <td><span class="tag-risk">Fully public on-chain</span></td>
-            <td><span class="tag-encrypted">FHE encrypted forever</span></td>
-          </tr>
-          <tr>
-            <td>Hides deal amount &amp; match vs. no-match on explorer</td>
-            <td><span class="tag-visible">Private database</span></td>
-            <td><span class="tag-risk">Exposed on BscScan</span></td>
-            <td><span class="tag-encrypted">Identical FHE trace</span></td>
-          </tr>
-          <tr>
-            <td>Selective read-only access for accountant / auditor</td>
-            <td><span class="tag-visible">Manual export</span></td>
-            <td><span class="tag-risk">All-or-nothing public</span></td>
-            <td><span class="tag-encrypted">Cryptographic FHE ACL</span></td>
-          </tr>
-          <tr>
-            <td>Intermediary fee</td>
-            <td>1% – 3% + SaaS fees</td>
-            <td>Gas only</td>
-            <td><strong>Gas only (0% middleman)</strong></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="card" aria-label="Who can see what and live BNB Testnet proofs">
-    <h2>Who Can See What? &amp; Live BNB Testnet Proofs</h2>
-    <div class="table-wrap" style="margin-bottom:1rem">
-      <table>
-        <thead>
-          <tr>
-            <th>Data Field</th>
-            <th>Public / BscScan</th>
-            <th>Buyer &amp; Supplier</th>
-            <th>Optional Auditor</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Contract address, parties, 4 candidate payouts, <code>escrowCap</code>, deadline, funded/finalized flags</td>
-            <td><span class="tag-visible">Visible</span></td>
-            <td><span class="tag-visible">Visible</span></td>
-            <td><span class="tag-visible">Visible</span></td>
-          </tr>
-          <tr>
-            <td>Each party's accepted options bitmask</td>
-            <td><span class="tag-encrypted">Encrypted (hidden)</span></td>
-            <td><span class="tag-encrypted">Own choices only</span></td>
-            <td><span class="tag-encrypted">Hidden forever</span></td>
-          </tr>
-          <tr>
-            <td>Final outcome, cUSDT payout &amp; automatic buyer refund</td>
-            <td><span class="tag-encrypted">Encrypted 32-byte handles</span></td>
-            <td><span class="tag-encrypted">Decryptable via FHE ACL</span></td>
-            <td><span class="tag-encrypted">Read-only decrypt</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <p class="helper" style="margin-top:0"><strong>Verified on BNB Smart Chain Testnet (Chain ID 97, ERC-7984-style testnet cUSDT faucet):</strong> Blind Escrow receipt parity on tested runs (<a href="https://testnet.bscscan.com/tx/0x7a1a71ff3ca07a3d50f8b8d58b7ee76fbe23c39052b86f865d09086f1db8e771" target="_blank" rel="noopener">match: 9,700 + 200 refund</a> vs. <a href="https://testnet.bscscan.com/tx/0x18a59cb5da2ca01c061f16dfcc745bd55116a1bbb3de7017b9b74f1b90c9b5a6" target="_blank" rel="noopener">no-match: 0 + 9,900 refund</a>: <strong>87/87 matching event signatures, 356-byte calldata, 0-gas delta</strong>) and matching-only parity (<a href="https://testnet.bscscan.com/tx/0xbf2d3c43e884eab8385744b1e4983603b515d7001f66f5356009491a68b08c7c" target="_blank" rel="noopener">match</a> vs. <a href="https://testnet.bscscan.com/tx/0xf676db3230a101ee285fc631ea0b3728e9621c39e6d99601fdb584bfe5d67141" target="_blank" rel="noopener">no-match</a>: 26/26 event signatures).</p>
-
-    <div class="footer-links">
-      <a id="link-escrow-live" class="btn-link" href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Inspect Live Blind Escrow Instance</a>
-      <a class="btn-link btn-secondary" href="./testnet.html?instance=0x4a74464b72aa36fcdb514652e14ca02d556ec6c5">Inspect Matching-Only Instance</a>
-      <a class="btn-link btn-secondary" href="./setup-testnet.html">Deploy Your Own Blind Escrow</a>
-    </div>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="site-footer-inner">
-    <span><strong>SilentTerms</strong> · Confidential B2B Blind Escrow · Built for BNB Chain Privacy Hackathon (Zama Track)</span>
-    <span><a href="https://github.com/iksanpolo/silentterms" target="_blank" rel="noopener">GitHub Repository (MIT)</a> · <a href="./setup-testnet.html">Deploy &amp; Fund</a> · <a href="./testnet.html">Negotiate &amp; Settle</a></span>
-  </div>
-</footer>
+  </footer>
 
 <script>
+const options = ['17 Dec 2026 · 5%', '24 Dec 2026 · 3%', '31 Dec 2026 · 2%', '07 Jan 2027 · 1%'];
+const payouts = [9500, 9700, 9800, 9900];
 const role = document.querySelector('#role');
 const form = document.querySelector('#preferences');
-const result = document.querySelector('#result');
 const expire = document.querySelector('#expire');
-const resetBtn = document.querySelector('#reset');
-const xrayPhase = document.querySelector('#xray-phase');
-const xrayEscrow = document.querySelector('#xray-escrow');
-const xrayHandles = document.querySelector('#xray-handles');
-const xrayTransfer = document.querySelector('#xray-transfer');
-const xrayLeak = document.querySelector('#xray-leak');
-const qsMode = document.querySelector('#qs-mode');
-const qsAmount = document.querySelector('#qs-amount');
-const qsPreview = document.querySelector('#qs-preview');
-const qsLaunch = document.querySelector('#qs-launch');
-const choices = new Map();
-const options = ['17 Dec 2026 · 5%', '24 Dec 2026 · 3%', '31 Dec 2026 · 2%', '16 Jan 2027 · 1%'];
-const payouts = [9500, 9700, 9800, 9900];
-let expired = false;
+const reset = document.querySelector('#reset');
+const result = document.querySelector('#result');
 
-function updateQuickStart() {
-  if (!qsMode || !qsAmount || !qsPreview || !qsLaunch) return;
-  const raw = Number(String(qsAmount.value || '').replace(/,/g, ''));
-  const face = Number.isFinite(raw) && raw > 0 ? raw : 10000;
-  const p = [0.95, 0.97, 0.98, 0.99].map(r => Math.round(face * r));
-  qsPreview.textContent = `Escrow cap: ${p[3].toLocaleString()} cUSDT · Auto net payouts (5%/3%/2%/1%): ${p.map(v => v.toLocaleString()).join(' / ')} cUSDT.`;
-  qsLaunch.href = `./setup-testnet.html?mode=${encodeURIComponent(qsMode.value)}&amount=${encodeURIComponent(String(face))}`;
+const chamber = document.querySelector('#chamber');
+const chamberPhaseText = document.querySelector('#chamber-phase-text');
+const nodeSupState = document.querySelector('#node-sup-state');
+const nodeSupSub = document.querySelector('#node-sup-sub');
+const nodeSupPayout = document.querySelector('#node-sup-payout');
+const nodeBuyState = document.querySelector('#node-buy-state');
+const nodeBuySub = document.querySelector('#node-buy-sub');
+const nodeBuyRefund = document.querySelector('#node-buy-refund');
+const coreLabel = document.querySelector('#core-label');
+
+const xrayPhase = document.querySelector('#xray-phase');
+const xrayVault = document.querySelector('#xray-vault');
+const xraySup = document.querySelector('#xray-sup');
+const xrayBuy = document.querySelector('#xray-buy');
+const xrayTransfer = document.querySelector('#xray-transfer');
+
+const state = { supplier: null, buyer: null, finalized: false, expired: false, match: -1, error: '' };
+
+function flashRow(id) {
+  const el = document.querySelector(id);
+  if (!el || !el.classList) return;
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
 }
 
-function updateXray() {
-  if (!xrayPhase) return;
-  if (expired) {
-    xrayPhase.textContent = 'EXPIRED · REFUNDABLE';
-    xrayEscrow.textContent = 'Deadline reached · Buyer calls refundExpired() to reclaim 100% cUSDT';
-    xrayHandles.textContent = `${choices.size} of 2 ciphertexts stored (never decrypted)`;
-    xrayTransfer.textContent = '100% encrypted refund to Buyer · 0 cUSDT to Supplier';
-    xrayLeak.textContent = 'First mover\'s submitted preferences remain encrypted forever.';
-    return;
-  }
-  if (choices.size === 0) {
-    xrayPhase.textContent = 'ESCROW LOCKED';
-    xrayEscrow.textContent = '9,900 cUSDT locked · handle 0x9c4e…21af (euint64)';
-    xrayHandles.textContent = '0 of 2 encrypted bitmasks submitted';
-    xrayTransfer.textContent = 'Awaiting encrypted buyer & supplier submissions';
-    xrayLeak.textContent = 'Zero price, discount, or preference signal exposed.';
-  } else if (choices.size === 1) {
-    xrayPhase.textContent = '1/2 ENCRYPTED';
-    xrayEscrow.textContent = '9,900 cUSDT locked · handle 0x9c4e…21af (euint64)';
-    xrayHandles.textContent = '1 of 2 submitted · 0x7f3a…e91c (356 bytes calldata, euint8)';
-    xrayTransfer.textContent = 'Awaiting counterparty submission';
-    xrayLeak.textContent = 'Counterparty & public cannot decrypt the first mover\'s choice.';
+function updateMotionStage() {
+  if (!chamber || !chamber.classList) return;
+  chamber.classList.toggle('supplier-sent', state.supplier !== null);
+  chamber.classList.toggle('buyer-sent', state.buyer !== null);
+  chamber.classList.toggle('state-evaluating', (state.supplier !== null) !== (state.buyer !== null) && !state.expired);
+  chamber.classList.toggle('state-settled', state.finalized);
+
+  if (nodeSupState) nodeSupState.textContent = state.supplier !== null ? 'Sealed bitmask sent' : 'Ready to choose';
+  if (nodeSupSub) nodeSupSub.textContent = state.supplier !== null ? 'Handle: 0x7a3f…c91e' : 'Encrypted mask: pending';
+  if (nodeBuyState) nodeBuyState.textContent = state.buyer !== null ? 'Sealed bitmask sent' : '9,900 cUSDT held';
+  if (nodeBuySub) nodeBuySub.textContent = state.buyer !== null ? 'Handle: 0x4b91…88f0' : 'Encrypted mask: pending';
+
+  if (state.finalized) {
+    const isMatch = state.match >= 0;
+    const paid = isMatch ? payouts[state.match] : 0;
+    const ret = 9900 - paid;
+    if (chamberPhaseText) chamberPhaseText.textContent = isMatch ? 'Cleared in ciphertext · Payout & return complete' : 'No overlap · 100% held funds returned to Buyer';
+    if (coreLabel) coreLabel.textContent = isMatch ? 'SETTLED' : 'RETURNED';
+    if (nodeSupPayout) nodeSupPayout.textContent = role.value === 'observer' ? 'Payout: [encrypted]' : `Payout: ${paid.toLocaleString()} cUSDT`;
+    if (nodeBuyRefund) nodeBuyRefund.textContent = role.value === 'observer' ? 'Return: [encrypted]' : `Return: ${ret.toLocaleString()} cUSDT`;
+    if (xrayPhase) xrayPhase.textContent = 'FINALIZED';
+    if (xrayVault) xrayVault.textContent = 'Match Vault cleared atomically (0 reverts)';
+    if (xraySup) xraySup.textContent = '0x7a3f92d1…c91e (euint8 · private)';
+    if (xrayBuy) xrayBuy.textContent = '0x4b91e04c…88f0 (euint8 · private)';
+    if (xrayTransfer) xrayTransfer.textContent = 'ConfidentialTransfer(vault -> supplier, 0x3e1a…c9) + ConfidentialTransfer(vault -> buyer, 0xa82f…44)';
+  } else if (state.expired) {
+    if (chamberPhaseText) chamberPhaseText.textContent = 'Deadline passed · Buyer can reclaim 100% held funds';
+    if (coreLabel) coreLabel.textContent = 'EXPIRED';
+    if (nodeSupPayout) nodeSupPayout.textContent = 'Payout: 0 cUSDT';
+    if (nodeBuyRefund) nodeBuyRefund.textContent = 'Reclaimable: 9,900 cUSDT';
+    if (xrayPhase) xrayPhase.textContent = 'EXPIRED';
+    if (xrayVault) xrayVault.textContent = 'Deadline reached · Buyer calls reclaim function for 100% return';
   } else {
-    xrayPhase.textContent = 'FINALIZED · PARITY OK';
-    xrayEscrow.textContent = 'Escrow vault emptied atomically (0 reverts)';
-    xrayHandles.textContent = '2 of 2 submitted · result handle 0x4b8d…07a2 (euint8)';
-    xrayTransfer.textContent = 'ConfidentialTransfer(escrow -> supplier, 0x3e1a…c9) + ConfidentialTransfer(escrow -> buyer, 0xa82f…44)';
-    xrayLeak.textContent = 'Match and no-match execute the EXACT same two encrypted transfers — BscScan cannot tell if a deal happened.';
+    const count = (state.supplier !== null ? 1 : 0) + (state.buyer !== null ? 1 : 0);
+    if (chamberPhaseText) chamberPhaseText.textContent = count === 0 ? 'Vault funded · Awaiting encrypted choices' : '1 of 2 encrypted masks sealed · Waiting for counterparty';
+    if (coreLabel) coreLabel.textContent = count === 1 ? 'EVALUATING' : 'FHE VAULT';
+    if (nodeSupPayout) nodeSupPayout.textContent = 'Payout: —';
+    if (nodeBuyRefund) nodeBuyRefund.textContent = 'Return: —';
+    if (xrayPhase) xrayPhase.textContent = count === 0 ? 'VAULT FUNDED' : '1 OF 2 SEALED';
+    if (xrayVault) xrayVault.textContent = '9,900 cUSDT held · handle 0x9c4e…21af (euint64)';
+    if (xraySup) xraySup.textContent = state.supplier !== null ? '0x7a3f92d1…c91e (euint8 · private)' : 'Not submitted yet';
+    if (xrayBuy) xrayBuy.textContent = state.buyer !== null ? '0x4b91e04c…88f0 (euint8 · private)' : 'Not submitted yet';
+    if (xrayTransfer) xrayTransfer.textContent = 'Pending both encrypted submissions';
   }
 }
 
 function render() {
-  const current = role.value;
-  const observer = current === 'observer';
-  const auditor = current === 'auditor';
-  form.hidden = observer || auditor || expired || choices.has(current);
-  expire.disabled = expired || choices.size === 2;
-  if (expired) {
-    result.textContent = 'Deadline passed. The invoice stays on its original schedule.';
-  } else if (observer) {
-    result.textContent = choices.size === 2
-      ? 'Negotiation finalized. Terms are visible only to the buyer and supplier.'
-      : 'Negotiation in progress.';
-  } else if (auditor) {
-    if (choices.size < 2) {
-      result.textContent = 'Auditor view (read-only): awaiting both encrypted submissions.';
+  const who = role.value;
+  const isParticipant = who === 'supplier' || who === 'buyer';
+  form.hidden = !isParticipant || state.finalized || state.expired || state[who] !== null;
+
+  let tone = '';
+  if (state.error) {
+    result.textContent = state.error;
+    tone = 'error';
+  } else if (state.finalized) {
+    if (who === 'observer') {
+      result.textContent = 'Negotiation finalized. Encrypted outcome and settlement amounts are hidden from public observers.';
+    } else if (who === 'auditor') {
+      result.textContent = state.match >= 0
+        ? `Auditor decrypted outcome: ${options[state.match]} (UTC) · Match Vault settled ${payouts[state.match].toLocaleString()} cUSDT to supplier & returned ${(9900 - payouts[state.match]).toLocaleString()} cUSDT to buyer.`
+        : 'Auditor decrypted outcome: No common date. Match Vault returned 9,900 cUSDT to buyer.';
+      tone = 'success';
     } else {
-      const common = choices.get('buyer') & choices.get('supplier');
-      const idx = options.findIndex((_, index) => common & (1 << index));
-      result.textContent = idx >= 0
-        ? `Auditor decrypted outcome: ${options[idx]} (UTC) · Settled ${payouts[idx].toLocaleString()} cUSDT, refunded ${(9900 - payouts[idx]).toLocaleString()} cUSDT. Individual party choices stay encrypted.`
-        : 'Auditor decrypted outcome: No common date · Settled 0 cUSDT, refunded 9,900 cUSDT to buyer. Individual party choices stay encrypted.';
+      result.textContent = state.match >= 0
+        ? `Agreement: ${options[state.match]} (UTC) · Match Vault settled ${payouts[state.match].toLocaleString()} cUSDT to supplier & returned ${(9900 - payouts[state.match]).toLocaleString()} cUSDT to buyer.`
+        : 'No common date. The invoice stays on its original schedule (Match Vault returned 9,900 cUSDT to buyer).';
+      tone = state.match >= 0 ? 'success' : 'warn';
     }
-  } else if (choices.size < 2) {
-    result.textContent = choices.has(current)
-      ? 'Your selection is locked. Waiting for the counterparty.'
-      : 'Submit your selection.';
+  } else if (state.expired) {
+    result.textContent = 'Deadline passed without both submissions. The invoice stays on its original schedule and the buyer can reclaim 9,900 cUSDT.';
+    tone = 'warn';
+  } else if (!isParticipant) {
+    result.textContent = who === 'auditor'
+      ? 'Auditor view (read-only): waiting for both parties to submit encrypted selections before decrypting the final outcome.'
+      : 'Negotiation open. Individual encrypted selections are hidden from public observers.';
+  } else if (state[who] !== null) {
+    result.textContent = 'Selection encrypted and submitted. Waiting for the other party to submit.';
+    tone = 'success';
   } else {
-    const common = choices.get('buyer') & choices.get('supplier');
-    const idx = options.findIndex((_, index) => common & (1 << index));
-    result.textContent = idx >= 0
-      ? `Agreement: ${options[idx]} (UTC) · Blind Escrow settled ${payouts[idx].toLocaleString()} cUSDT to supplier & refunded ${(9900 - payouts[idx]).toLocaleString()} cUSDT to buyer.`
-      : 'No common date. The invoice stays on its original schedule (Blind Escrow refunded 9,900 cUSDT to buyer).';
+    result.textContent = 'Submit your selection (at most three options). Your choices stay encrypted inside the Match Vault.';
   }
-  updateXray();
+
+  if (result.className !== undefined) {
+    result.className = 'status-banner' + (tone ? ' ' + tone : '');
+  }
+  updateMotionStage();
 }
 
 role.addEventListener('change', () => {
-  form.reset();
+  state.error = '';
   render();
 });
 
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (form.hidden) return;
-  const checked = [...form.querySelectorAll('input:checked')];
-  if (checked.length > 3) {
-    result.textContent = 'Select at most three options.';
-    return;
+if (typeof document.querySelectorAll === 'function') {
+  document.querySelectorAll('.role-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      role.value = btn.getAttribute('data-role');
+      document.querySelectorAll('.role-tab').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      state.error = '';
+      render();
+    });
+  });
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const who = role.value;
+  if ((who !== 'supplier' && who !== 'buyer') || state.finalized || state.expired || state[who] !== null) return;
+  const checked = [...form.querySelectorAll('input:checked')].map(x => Number(x.value));
+  if (checked.length === 0 || checked.length > 3) {
+    state.error = 'Select between one and at most three options before submitting.';
+    return render();
   }
-  choices.set(role.value, checked.reduce((mask, input) => mask | Number(input.value), 0));
+  state.error = '';
+  state[who] = checked.reduce((a, b) => a | b, 0);
   form.reset();
+  flashRow(who === 'supplier' ? '#xray-row-sup' : '#xray-row-buy');
+  if (state.supplier !== null && state.buyer !== null) {
+    const overlap = state.supplier & state.buyer;
+    state.match = overlap ? [1, 2, 4, 8].findIndex(bit => overlap & bit) : -1;
+    state.finalized = true;
+    flashRow('#xray-row-vault');
+    flashRow('#xray-row-transfer');
+  }
   render();
 });
 
 expire.addEventListener('click', () => {
-  if (expire.disabled) return;
-  expired = true;
+  if (!state.finalized) state.expired = true;
+  state.error = '';
+  flashRow('#xray-row-vault');
   render();
 });
 
-resetBtn.addEventListener('click', () => {
-  choices.clear();
-  expired = false;
-  role.value = 'supplier';
+reset.addEventListener('click', () => {
+  state.supplier = null;
+  state.buyer = null;
+  state.finalized = false;
+  state.expired = false;
+  state.match = -1;
+  state.error = '';
   form.reset();
+  role.value = 'supplier';
+  if (typeof document.querySelectorAll === 'function') {
+    document.querySelectorAll('.role-tab').forEach(b => {
+      const active = b.getAttribute('data-role') === 'supplier';
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
   render();
 });
-
-if (qsMode && qsAmount) {
-  qsMode.addEventListener('change', updateQuickStart);
-  qsAmount.addEventListener('input', updateQuickStart);
-  updateQuickStart();
-}
 
 render();
 </script>
+</body>
 </html>

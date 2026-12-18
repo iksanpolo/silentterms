@@ -1,120 +1,168 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Negotiate &amp; Settle Blind Escrow · SilentTerms (BNB Testnet)</title>
-<link rel="stylesheet" href="./styles.css">
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="./SilentTerms-demo.html">
-      <span class="brand-icon" aria-hidden="true">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      </span>
-      <span>SilentTerms</span>
-      <span class="net-pill">BNB Testnet · Zama FHE</span>
-    </a>
-    <nav class="nav" aria-label="Primary navigation">
-      <a href="./SilentTerms-demo.html">Blind Escrow Demo</a>
-      <a href="./setup-testnet.html">Deploy &amp; Fund</a>
-      <a href="./testnet.html" aria-current="page">Negotiate &amp; Settle</a>
-    </nav>
-  </div>
-</header>
-
-<section class="hero-band compact">
-  <div class="hero-inner">
-    <div class="eyebrow">Live BNB Smart Chain Testnet (Chain ID 97) · Zama FHE</div>
-    <h1>Negotiate &amp; Settle Confidentially</h1>
-    <p class="lead">Verify invoice terms and on-chain cUSDT payouts, lock Blind Escrow funds, submit your encrypted bitmask via Zama FHE SDK, and decrypt the outcome &amp; settlement.</p>
-  </div>
-</section>
-
-<main class="page">
-  <div class="stepper" aria-label="Deal progress stepper">
-    <div class="stepper-item active" id="st-step-1"><span class="stepper-dot">1</span>Inspect &amp; Verify</div>
-    <div class="stepper-item" id="st-step-2"><span class="stepper-dot">2</span>Escrow / Operator Ready</div>
-    <div class="stepper-item" id="st-step-3"><span class="stepper-dot">3</span>Encrypted Submissions</div>
-    <div class="stepper-item" id="st-step-4"><span class="stepper-dot">4</span>Finalized &amp; Settled</div>
-  </div>
-
-  <div class="wallet-bar" aria-label="Connected wallet, role indicator, and cUSDT faucet">
-    <div class="wallet-info">
-      <strong id="wallet-address">Wallet: Not connected</strong>
-      <span class="role-pill" id="wallet-role">Role: Connect wallet to detect</span>
-    </div>
-    <div class="btn-row" style="margin-top:0">
-      <button type="button" id="connect-wallet" class="btn-hero-outline">Connect Wallet</button>
-      <button type="button" id="faucet-btn" hidden>Mint 25,000 Test cUSDT (Faucet)</button>
-    </div>
-  </div>
-  <output id="faucet-status" aria-live="polite" style="margin-bottom:1.25rem"></output>
-
-  <section class="card" aria-label="Inspect SilentTerms instance">
-    <h2>1. Inspect Contract Instance</h2>
-    <label for="instance">SilentTerms / Blind Escrow contract address</label>
-    <input id="instance" class="mono" type="text" placeholder="0x…" autocomplete="off" spellcheck="false">
-    <div class="btn-row">
-      <button data-action="read">Inspect instance</button>
-      <button type="button" id="copy-invite" class="btn-secondary" hidden>Copy verified invite link</button>
-    </div>
-    <output id="public-status" aria-live="polite"></output>
-    <output id="copy-status" aria-live="polite"></output>
-  </section>
-
-  <section id="invite-panel" class="card" hidden aria-label="On-chain commitment verification">
-    <div id="terms-badge" class="badge badge-info">Verifying invite link…</div>
-    <output id="terms-verification" aria-live="polite"></output>
-    <output id="terms-summary"></output>
-    <label id="confirm-wrap" class="confirm-box" hidden>
-      <input type="checkbox" id="confirm-terms">
-      <span>I agree to the invoice reference, the 4 options, and the verified on-chain payouts shown below.</span>
-    </label>
-  </section>
-
-  <section class="card" aria-label="Encrypted preference submission">
-    <h2>2. Submit Encrypted Preferences</h2>
-    <fieldset id="choices">
-      <legend>Select up to three acceptable options (max-3 rule prevents counterparty floor leakage)</legend>
-      <div class="options-grid">
-        <label class="option-card"><input type="checkbox" value="1"> <span id="opt-label-1">Option 1</span></label>
-        <label class="option-card"><input type="checkbox" value="2"> <span id="opt-label-2">Option 2</span></label>
-        <label class="option-card"><input type="checkbox" value="4"> <span id="opt-label-3">Option 3</span></label>
-        <label class="option-card"><input type="checkbox" value="8"> <span id="opt-label-4">Option 4</span></label>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deal Room — SilentTerms Match Vault (BNB Testnet)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-mark" href="./index.html" aria-label="SilentTerms home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span>SilentTerms</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./index.html">Home</a>
+        <a href="./SilentTerms-demo.html">Simulator</a>
+        <a href="./setup-testnet.html">Create Match Vault</a>
+        <a href="./testnet.html" class="active" aria-current="page">Deal Room</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" href="./setup-testnet.html">Create Match Vault</a>
       </div>
-    </fieldset>
-    <span class="helper">Submitting sends an FHE-encrypted <code>euint8</code> bitmask on BNB Testnet; decrypting uses a free off-chain EIP-712 signature.</span>
-    <div class="btn-row">
-      <button data-action="submit">Encrypt &amp; submit</button>
-      <button data-action="decrypt" class="btn-secondary">Decrypt outcome</button>
     </div>
-    <output id="action-status" aria-live="polite"></output>
-  </section>
+  </header>
 
-  <section id="settlement-panel" class="card" hidden aria-label="cUSDT ERC-7984 Blind Escrow and settlement">
-    <h2 id="settlement-title">3. cUSDT (ERC-7984) Confidential Settlement</h2>
-    <output id="settlement-meta"></output>
-    <p class="helper" id="settlement-help" style="margin-top:0.75rem"></p>
-    <div class="btn-row">
-      <button data-action="approve-operator" class="btn-navy">Approve cUSDT operator (Buyer)</button>
-      <button data-action="fund-escrow" id="btn-fund-escrow" hidden>Lock cUSDT in Blind Escrow (Buyer)</button>
-      <button data-action="refund-expired" id="btn-refund-expired" class="btn-secondary" hidden>Refund Expired Escrow (Buyer)</button>
-      <button data-action="retry-settlement" id="btn-retry-settlement" class="btn-secondary" hidden>Retry settlement (retrySettlement)</button>
-      <button data-action="decrypt-settlement" class="btn-secondary">Decrypt payment, refund &amp; cUSDT balance</button>
+  <section class="app-page-header">
+    <div class="container">
+      <h1>Negotiate &amp; Settle in the Match Vault</h1>
+      <p>
+        Verify invoice terms and on-chain test cUSDT payouts, confirm vault funding, submit your encrypted bitmask via Zama FHE SDK, and decrypt the outcome and settlement.
+      </p>
     </div>
-    <output id="settlement-status" aria-live="polite"></output>
   </section>
 
-  <section class="card" aria-label="Who can see what and BscScan proof">
-    <h2>Who Can See What?</h2>
-    <ul class="privacy-list">
-      <li><strong>Public / BscScan:</strong> contract address, buyer, supplier, deadline, escrow funded / finalized status, and encrypted 32-byte handles.</li>
-      <li><strong>Buyer &amp; supplier:</strong> can decrypt the final outcome, payout, and automatic refund only; unselected counterparty options remain encrypted forever.</li>
-      <li><strong>Auditor / accountant (optional):</strong> if bound at deployment, can decrypt the final outcome and settled amounts for bookkeeping and cannot submit preferences.</li>
-      <li><strong>Observer (unauthorized wallet):</strong> rejected by Zama FHE access control (<code>NotEntitledError</code>).</li>
-    </ul>
-  </section>
-</main>
+  <main class="section" style="padding-top:32px;padding-bottom:64px">
+    <div class="container">
+      <div class="stepper-bar" aria-label="Deal progress stepper">
+        <div class="stepper-item active" id="st-step-1"><span class="stepper-num">1</span>Inspect &amp; Verify</div>
+        <div class="stepper-item" id="st-step-2"><span class="stepper-num">2</span>Vault / Operator Ready</div>
+        <div class="stepper-item" id="st-step-3"><span class="stepper-num">3</span>Encrypted Submissions</div>
+        <div class="stepper-item" id="st-step-4"><span class="stepper-num">4</span>Finalized &amp; Settled</div>
+      </div>
 
-<script type="module" src="/testnet.ts"></script>
+      <div class="wallet-bar" aria-label="Connected wallet, role indicator, and cUSDT faucet">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <strong id="wallet-address">Wallet: Not connected</strong>
+          <span class="role-pill" id="wallet-role">Role: Connect wallet to detect</span>
+        </div>
+        <div class="action-row" style="margin-top:0">
+          <button type="button" id="connect-wallet" class="btn btn-outline btn-sm">Connect Wallet</button>
+          <button type="button" id="faucet-btn" class="btn btn-primary btn-sm" hidden>Mint 25,000 Test cUSDT (Faucet)</button>
+        </div>
+      </div>
+      <output id="faucet-status" aria-live="polite" style="display:block;margin-bottom:18px"></output>
+
+      <section class="surface-card" style="margin-bottom:24px" aria-label="Inspect SilentTerms instance">
+        <h2>1. Inspect Contract Instance</h2>
+        <div class="field">
+          <label for="instance">SilentTerms Match Vault contract address</label>
+          <input id="instance" class="mono" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="action-row">
+          <button type="button" data-action="read" class="btn btn-dark">Inspect instance</button>
+          <button type="button" id="copy-invite" class="btn btn-outline" hidden>Copy verified invite link</button>
+        </div>
+        <output id="public-status" aria-live="polite" style="display:block;margin-top:12px"></output>
+        <output id="copy-status" aria-live="polite" style="display:block;margin-top:8px"></output>
+      </section>
+
+      <section id="invite-panel" class="surface-card" style="margin-bottom:24px" hidden aria-label="On-chain commitment verification">
+        <div id="terms-badge" class="role-pill" style="margin-bottom:12px">Verifying invite link…</div>
+        <output id="terms-verification" aria-live="polite" style="display:block;margin-bottom:8px"></output>
+        <output id="terms-summary" style="display:block;margin-bottom:12px"></output>
+        <label id="confirm-wrap" class="option-row" hidden>
+          <input type="checkbox" id="confirm-terms" />
+          <span>I agree to the invoice reference, the 4 options, and the verified on-chain payouts shown below.</span>
+        </label>
+      </section>
+
+      <section class="surface-card" style="margin-bottom:24px" aria-label="Encrypted preference submission">
+        <h2>2. Submit Encrypted Preferences</h2>
+        <fieldset id="choices" style="border:none;padding:0;margin:0">
+          <legend class="helper" style="margin-bottom:12px">Select up to three acceptable options (the max-3 rule prevents counterparty floor leakage)</legend>
+          <div class="options-stack">
+            <label class="option-row"><input type="checkbox" value="1" /> <span id="opt-label-1">Option 1</span></label>
+            <label class="option-row"><input type="checkbox" value="2" /> <span id="opt-label-2">Option 2</span></label>
+            <label class="option-row"><input type="checkbox" value="4" /> <span id="opt-label-3">Option 3</span></label>
+            <label class="option-row"><input type="checkbox" value="8" /> <span id="opt-label-4">Option 4</span></label>
+          </div>
+        </fieldset>
+        <p class="helper">Submitting sends an FHE-encrypted <code>euint8</code> bitmask on BNB Testnet; decrypting uses a free off-chain EIP-712 signature.</p>
+        <div class="action-row">
+          <button type="button" data-action="submit" class="btn btn-primary">Encrypt &amp; submit</button>
+          <button type="button" data-action="decrypt" class="btn btn-outline">Decrypt outcome</button>
+        </div>
+        <output id="action-status" aria-live="polite" style="display:block;margin-top:12px"></output>
+      </section>
+
+      <section id="settlement-panel" class="surface-card" style="margin-bottom:24px" hidden aria-label="cUSDT ERC-7984 Match Vault and settlement">
+        <h2 id="settlement-title">3. cUSDT (ERC-7984) Confidential Settlement</h2>
+        <output id="settlement-meta" style="display:block"></output>
+        <p class="helper" id="settlement-help" style="margin-top:10px"></p>
+        <div class="action-row">
+          <button type="button" data-action="approve-operator" class="btn btn-dark">Approve cUSDT operator (Buyer)</button>
+          <button type="button" data-action="fund-escrow" id="btn-fund-escrow" class="btn btn-primary" hidden>Lock cUSDT in Match Vault (Buyer)</button>
+          <button type="button" data-action="refund-expired" id="btn-refund-expired" class="btn btn-outline" hidden>Reclaim Expired Vault Funds (Buyer)</button>
+          <button type="button" data-action="retry-settlement" id="btn-retry-settlement" class="btn btn-outline" hidden>Retry settlement (retrySettlement)</button>
+          <button type="button" data-action="decrypt-settlement" class="btn btn-outline">Decrypt payment, return &amp; cUSDT balance</button>
+        </div>
+        <output id="settlement-status" aria-live="polite" style="display:block;margin-top:12px"></output>
+      </section>
+
+      <section class="surface-card" aria-label="Who can see what">
+        <h2>Who Can See What?</h2>
+        <ul class="benefit-list" style="margin-top:14px">
+          <li>
+            <span class="benefit-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </span>
+            <div>
+              <h3>Public / BscScan</h3>
+              <p>Contract address, buyer, supplier, four candidate payouts, vault cap, deadline, vault funded / finalized status, and encrypted 32-byte handles.</p>
+            </div>
+          </li>
+          <li>
+            <span class="benefit-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <div>
+              <h3>Buyer &amp; supplier</h3>
+              <p>Can decrypt the final outcome, payout, and automatic return only; unshared counterparty choices remain encrypted.</p>
+            </div>
+          </li>
+          <li>
+            <span class="benefit-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+            </span>
+            <div>
+              <h3>Optional compliance auditor &amp; unauthorized observers</h3>
+              <p>A named auditor can decrypt the outcome and settlement amounts (read-only). Unauthorized wallets are rejected by Zama FHE access control (<code>NotEntitledError</code>).</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>SilentTerms</strong> — BNB Smart Chain Testnet (Chain ID 97 · Test Tokens Only)</span>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./SilentTerms-demo.html">Simulator</a>
+        <a href="./setup-testnet.html">Create Match Vault</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/testnet.ts"></script>
+</body>
 </html>
