@@ -94,10 +94,17 @@ contract SilentTermsSettlement {
         dueAmount = due;
         finalized = true;
 
-        // Always execute confidentialTransferFrom (encrypted 0 on no-match) for uniform on-chain footprint.
-        FHE.allowThis(due);
-        FHE.allowTransient(due, address(token));
-        euint64 paid = token.confidentialTransferFrom(buyer, supplier, due);
+        // Execute confidentialTransferFrom (encrypted 0 on no-match) for uniform on-chain footprint.
+        // If buyer omitted or revoked operator approval, finalize without reverting so buyer cannot grief finalization;
+        // payment can be completed later via retrySettlement() once operator is approved.
+        euint64 paid;
+        if (token.isOperator(buyer, address(this))) {
+            FHE.allowThis(due);
+            FHE.allowTransient(due, address(token));
+            paid = token.confidentialTransferFrom(buyer, supplier, due);
+        } else {
+            paid = FHE.asEuint64(0);
+        }
         settledAmount = paid;
 
         _grantReadAccess(selected, due, paid);

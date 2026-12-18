@@ -2,6 +2,19 @@
 
 All notable changes to SilentTerms are documented in this file.
 
+## [1.1.0] - 2026-12-18
+
+### Security & Contract Hardening
+- **`ConfidentialUSDT.sol`**: Reject self-transfers (`require(from != to, "Self-transfer")`) to prevent balance inflation if `confidentialTransferFrom(a, a, amount)` is called directly.
+- **`SilentTermsSettlement.sol`**: Guard `submit()` with `token.isOperator(buyer, address(this))` so omitting or revoking operator approval never reverts or griefs finalization; `result` and `dueAmount` lock cleanly with `settledAmount = 0`, and payment completes via `retrySettlement()` once approved.
+
+### Frontend & UX Improvements
+- **`testnet.ts`**: Read and display verified on-chain `netPayouts[0..3]` next to Options 1–4 and in the settlement panel before counterparty confirmation.
+- **`testnet.ts` & `setup-testnet.ts`**: Fix `setOperator` expiry calculation to `max(now, deadline) + 86400` so late `retrySettlement()` approvals never write a past timestamp.
+- **`setup-testnet.html` & `setup-testnet.ts`**: Add **Deploy another invoice** button to reset `sessionStorage` without closing the tab.
+- **`SilentTerms-demo.html` & `index.html`**: Add 3-step onboarding strip, **Auditor (Read-only)** view, and **Reset demo** button; expand `verify-demo.mjs` accordingly.
+- **`package.json`**: Add `"type": "module"` to eliminate Node typeless-module warning.
+
 ## [1.0.0] - 2026-12-16
 
 First launch-ready release for the **BNB Chain Privacy Hackathon (Zama Track)**.

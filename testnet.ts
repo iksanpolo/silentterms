@@ -22,6 +22,7 @@ const abi = parseAbi([
   'function supplier() view returns (address)',
   'function auditor() view returns (address)',
   'function token() view returns (address)',
+  'function netPayouts(uint256) view returns (uint64)',
   'function termsCommitment() view returns (bytes32)',
   'function deadline() view returns (uint256)',
   'function finalized() view returns (bool)',
@@ -79,9 +80,15 @@ function formatCUSDT(microUnits: bigint): string {
   return frac ? `${whole}.${frac}` : `${whole}`;
 }
 
-function setOptionLabels(options?: readonly [string, string, string, string]) {
+function setOptionLabels(
+  options?: readonly [string, string, string, string],
+  netPayouts?: readonly [bigint, bigint, bigint, bigint],
+) {
   optionLabels.forEach((span, index) => {
-    span.textContent = options ? `Option ${index + 1}: ${options[index]}` : `Option ${index + 1}`;
+    const base = options ? `Option ${index + 1}: ${options[index]}` : `Option ${index + 1}`;
+    span.textContent = netPayouts
+      ? `${base} — ${formatCUSDT(netPayouts[index])} cUSDT (on-chain)`
+      : base;
   });
 }
 
@@ -113,7 +120,10 @@ function showInvoiceStatus(invoice: Awaited<ReturnType<typeof state>>) {
   publicStatus.textContent = phase + ' · Deadline ' + new Date(Number(invoice.deadline) * 1000).toISOString();
   if (invoice.token !== zeroAddress) {
     settlementPanel.hidden = false;
-    settlementMeta.textContent = `cUSDT Token: ${invoice.token}\nBuyer cUSDT operator: ${invoice.operatorApproved ? 'Approved' : 'Not approved yet'}`;
+    const payoutLine = invoice.netPayouts
+      ? `\nOn-chain net payouts: Opt 1: ${formatCUSDT(invoice.netPayouts[0])} · Opt 2: ${formatCUSDT(invoice.netPayouts[1])} · Opt 3: ${formatCUSDT(invoice.netPayouts[2])} · Opt 4: ${formatCUSDT(invoice.netPayouts[3])} cUSDT`
+      : '';
+    settlementMeta.textContent = `cUSDT Token: ${invoice.token}\nBuyer cUSDT operator: ${invoice.operatorApproved ? 'Approved' : 'Not approved yet'}${payoutLine}`;
   } else {
     settlementPanel.hidden = true;
     settlementMeta.textContent = '';
@@ -136,7 +146,7 @@ function updateInvitePanel(address: Address, invoice: Awaited<ReturnType<typeof 
     copyInviteButton.hidden = true;
     confirmWrap.hidden = true;
     confirmTerms.checked = false;
-    setOptionLabels(undefined);
+    setOptionLabels(undefined, invoice.netPayouts);
     invitePanel.hidden = false;
     termsBadge.className = 'badge badge-info';
     termsBadge.textContent = 'Contract address only (no URL terms)';
@@ -172,7 +182,7 @@ function updateInvitePanel(address: Address, invoice: Awaited<ReturnType<typeof 
   }
 
   inviteBlocked = false;
-  setOptionLabels(terms.options);
+  setOptionLabels(terms.options, invoice.netPayouts);
   verifiedInviteUrl = buildInviteUrl(new URL('./testnet.html', window.location.href).toString(), address, terms);
   copyInviteButton.hidden = false;
   confirmWrap.hidden = false;
@@ -231,20 +241,28 @@ async function state(address: Address) {
     publicClient.readContract({ ...contract, functionName: 'finalized' }),
     publicClient.getBlock(),
   ]);
-  const operatorApproved = token !== zeroAddress
-    ? await publicClient.readContract({
-      address: token,
-      abi: cusdtAbi,
-      functionName: 'isOperator',
-      args: [buyer, address],
-    }).catch(() => false)
-    : false;
+  const [operatorApproved, netPayouts] = token !== zeroAddress
+    ? await Promise.all([
+      publicClient.readContract({
+        address: token,
+        abi: cusdtAbi,
+        functionName: 'isOperator',
+        args: [buyer, address],
+      }).catch(() => false),
+      Promise.all([0n, 1n, 2n, 3n].map(idx => publicClient.readContract({
+        ...contract,
+        functionName: 'netPayouts',
+        args: [idx],
+      }))).then(values => [values[0], values[1], values[2], values[3]] as const).catch(() => undefined),
+    ])
+    : [false, undefined] as const;
   return {
     buyer,
     supplier,
     auditor,
     token,
     operatorApproved,
+    netPayouts,
     termsCommitment: termsCommitment as Hex,
     deadline,
     finalized,
@@ -289,7 +307,9 @@ async function run(action: string | undefined) {
     if (account.toLowerCase() !== invoice.buyer.toLowerCase()) {
       throw new Error('Only the buyer account can approve the cUSDT operator.');
     }
-    const until = Number(invoice.deadline + 3600n);
+    const now = (await publicClient.getBlock()).timestamp;
+    const base = now > invoice.deadline ? now : invoice.deadline;
+    const until = Number(base + 86_400n);
     const hash = await client.writeContract({
       address: invoice.token,
       abi: cusdtAbi,

@@ -62,6 +62,7 @@ contract ConfidentialUSDT is IERC7984 {
 
     function confidentialTransferFrom(address from, address to, euint64 amount) external returns (euint64 transferred) {
         require(from != address(0) && to != address(0));
+        require(from != to, "Self-transfer");
         require(isOperator(from, msg.sender), "Not operator");
         require(FHE.isSenderAllowed(amount), "Amount not allowed");
 

@@ -57,3 +57,11 @@ Verified via `verify-underfunded-retry.mjs`:
 
 - **Deadline instance:** [`0x54cb1cd8…69854f5`](https://testnet.bscscan.com/address/0x54cb1cd88f4de9f775fb2d249a5e4cd5e69854f5) · [Deploy tx](https://testnet.bscscan.com/tx/0x7e7ea277d1031064429ca1799b43fb7429fa0fba6ec64e4cf8535c6591c2a7b5)
 - Read-only simulation with identical Zama input proof succeeded on block `148856408` and reverted on block `148856409` (exact cutoff timestamp `2026-12-16T18:10:53Z`).
+
+## 6. v1.1.0 Security Hardening Proof (2026-12-18)
+
+Executed via [`verify-v11-hardening.mjs`](../verify-v11-hardening.mjs) on BNB Smart Chain Testnet (Chain ID 97):
+
+- **Hardened `ConfidentialUSDT` (`0x45fc709230d9155525c60d41fa266d251d22c82b`):** Direct `confidentialTransferFrom(buyer, buyer, amount)` reverts with `"Self-transfer"`, preventing balance inflation.
+- **Anti-griefing `SilentTermsSettlement` (`0x0df9f2c875b422ff3fa93fd39aab9e87c6e03610`):** Both buyer and supplier submitted encrypted bitmasks **without** prior `setOperator` approval. Finalization succeeded without reverting (`finalized = true`, `result = Option 2`, `dueAmount = 9,700 cUSDT`, `settledAmount = 0 cUSDT`).
+- **Late operator approval + `retrySettlement()`:** After buyer called `setOperator` (`0x681a0c04b0beb05c2097cd32a87aff84d30a60fd350d36fbabdcaaadbf36e7eb`), supplier called `retrySettlement()` ([`0x19869d49…70cc8092`](https://testnet.bscscan.com/tx/0x19869d49eee0d953cb5c65fa35a18880c6b3075be3cad8c7babff04670cc8092)), settling `9,700 cUSDT` and updating supplier balance to `9,700 cUSDT`.

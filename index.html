@@ -31,18 +31,18 @@
     <h1>Confidential Early-Payment Negotiation</h1>
     <p class="lead">Select the early-payment dates and discounts you are willing to accept. Zama FHE computes the earliest mutually accepted option without revealing rejected terms — and settles in confidential cUSDT (ERC-7984).</p>
 
-    <div class="stats-strip" aria-label="Verified BNB Testnet metrics">
+    <div class="stats-strip" aria-label="How SilentTerms works in 3 steps">
       <div class="stat-card">
-        <div class="stat-value">26 / 26 Events</div>
-        <div class="stat-label">Identical FHE trace on match vs. no-match</div>
+        <div class="stat-value">1. Agree on 4 Terms</div>
+        <div class="stat-label">Lock invoice ref, dates, discounts, and cUSDT payouts on-chain</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value">14-Gas Delta</div>
-        <div class="stat-label">735,218 vs. 735,204 gas on BNB Testnet</div>
+        <div class="stat-value">2. Encrypt &amp; Match</div>
+        <div class="stat-label">Both pick up to 3 options privately; FHE finds the earliest overlap</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value">ERC-7984 cUSDT</div>
-        <div class="stat-label">Confidential payout + 0-transfer parity</div>
+        <div class="stat-value">3. Settle in cUSDT</div>
+        <div class="stat-label">Atomic ERC-7984 transfer (or 0-transfer on no-match; 26/26 events parity)</div>
       </div>
     </div>
   </section>
@@ -54,13 +54,14 @@
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           Try the Two-Party Flow
         </h2>
-        <span class="helper">Switch between Supplier, Buyer, and Observer to see FHE access control in action.</span>
+        <span class="helper">Switch between Supplier, Buyer, Auditor, and Observer to see FHE access control in action.</span>
       </div>
       <div style="min-width:190px">
         <label for="role">Active view</label>
         <select id="role">
           <option value="supplier">Supplier</option>
           <option value="buyer">Buyer</option>
+          <option value="auditor">Auditor (Read-only)</option>
           <option value="observer">Observer (Unauthorized)</option>
         </select>
       </div>
@@ -86,6 +87,7 @@
 
     <div class="btn-row">
       <button type="button" id="expire" class="btn-ghost">Simulate deadline passed</button>
+      <button type="button" id="reset" class="btn-secondary">Reset demo</button>
     </div>
 
     <span class="helper">All dates are in UTC. Original due date: 15 Feb 2027. A matched outcome may still imply that earlier options were not accepted by the counterparty.</span>
@@ -189,6 +191,7 @@ const role = document.querySelector('#role');
 const form = document.querySelector('#preferences');
 const result = document.querySelector('#result');
 const expire = document.querySelector('#expire');
+const resetBtn = document.querySelector('#reset');
 const choices = new Map();
 const options = ['17 Dec 2026 · 5%', '24 Dec 2026 · 3%', '31 Dec 2026 · 2%', '16 Jan 2027 · 1%'];
 let expired = false;
@@ -196,7 +199,8 @@ let expired = false;
 function render() {
   const current = role.value;
   const observer = current === 'observer';
-  form.hidden = observer || expired || choices.has(current);
+  const auditor = current === 'auditor';
+  form.hidden = observer || auditor || expired || choices.has(current);
   expire.disabled = expired || choices.size === 2;
   if (expired) {
     result.textContent = 'Deadline passed. The invoice stays on its original schedule.';
@@ -204,6 +208,16 @@ function render() {
     result.textContent = choices.size === 2
       ? 'Negotiation finalized. Terms are visible only to the buyer and supplier.'
       : 'Negotiation in progress.';
+  } else if (auditor) {
+    if (choices.size < 2) {
+      result.textContent = 'Auditor view (read-only): awaiting both encrypted submissions.';
+    } else {
+      const common = choices.get('buyer') & choices.get('supplier');
+      const selected = options.find((_, index) => common & (1 << index));
+      result.textContent = selected
+        ? 'Auditor decrypted outcome: ' + selected + ' (UTC). Individual party choices stay encrypted.'
+        : 'Auditor decrypted outcome: No common date. Individual party choices stay encrypted.';
+    }
   } else if (choices.size < 2) {
     result.textContent = choices.has(current)
       ? 'Your selection is locked. Waiting for the counterparty.'
@@ -238,6 +252,14 @@ form.addEventListener('submit', (event) => {
 expire.addEventListener('click', () => {
   if (expire.disabled) return;
   expired = true;
+  render();
+});
+
+resetBtn.addEventListener('click', () => {
+  choices.clear();
+  expired = false;
+  role.value = 'supplier';
+  form.reset();
   render();
 });
 

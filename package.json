@@ -1,6 +1,7 @@
 {
   "name": "silentterms",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "type": "module",
   "private": true,
   "description": "Confidential early-payment invoice negotiation and cUSDT (ERC-7984) settlement on BNB Smart Chain Testnet (Zama FHE).",
   "license": "MIT",

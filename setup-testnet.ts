@@ -73,6 +73,7 @@ const inviteBox = document.querySelector<HTMLDivElement>('#invite-box')!;
 const inviteUrlInput = document.querySelector<HTMLInputElement>('#invite-url')!;
 const copyInviteButton = document.querySelector<HTMLButtonElement>('#copy-invite')!;
 const approveOperatorButton = document.querySelector<HTMLButtonElement>('#approve-operator')!;
+const resetDeployButton = document.querySelector<HTMLButtonElement>('#reset-deploy')!;
 const copyStatus = document.querySelector<HTMLOutputElement>('#copy-status')!;
 const openTest = document.querySelector<HTMLAnchorElement>('#open-test')!;
 
@@ -339,7 +340,9 @@ approveOperatorButton.addEventListener('click', () => void perform(copyStatus, a
   if (!account || getAddress(account) !== deployedContract.buyer) {
     throw new Error('Select the buyer account in your wallet to approve the cUSDT operator.');
   }
-  const until = Number(deployedContract.deadline + 3600n);
+  const now = (await publicClient.getBlock()).timestamp;
+  const base = now > deployedContract.deadline ? now : deployedContract.deadline;
+  const until = Number(base + 86_400n);
   const txHash = await wallet.writeContract({
     address: deployedContract.token,
     abi: cusdtAbi,
@@ -365,6 +368,19 @@ copyInviteButton.addEventListener('click', async () => {
     inviteUrlInput.select();
     copyStatus.textContent = 'Link selected. Press Ctrl+C / Cmd+C to copy.';
   }
+});
+
+resetDeployButton.addEventListener('click', () => {
+  sessionStorage.removeItem(storageKey);
+  savedDeploy = undefined;
+  deployedContract = undefined;
+  prepared = undefined;
+  inviteBox.hidden = true;
+  inviteUrlInput.value = '';
+  transaction.textContent = '';
+  copyStatus.textContent = '';
+  preflight.textContent = 'Ready for a new invoice deployment. Run balance check and deploy simulation.';
+  deploy.disabled = true;
 });
 
 if (savedDeploy) {
