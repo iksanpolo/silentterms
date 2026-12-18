@@ -32,9 +32,9 @@
       <h1>Never negotiate or settle B2B terms exposed on-chain.</h1>
       <p class="lead">Traditional blockchains expose your invoice discounts, cash-flow urgency, and failed deals to every competitor. SilentTerms is a <strong>Blind Escrow</strong> where Zama FHE matches encrypted terms and releases confidential <code>cUSDT</code> without any human intermediary seeing your price floor.</p>
       <ul class="hero-bullets">
-        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Confidentiality is essential: rejected options &amp; margins stay encrypted forever</li>
-        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Buyer locks <code>cUSDT</code> up front; atomic supplier payout + automatic buyer refund</li>
-        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Branchless BscScan parity: match &amp; no-match emit identical FHE event traces</li>
+        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Confidentiality is essential: rejected options &amp; margins are never decrypted on-chain</li>
+        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Buyer locks testnet <code>cUSDT</code> up front; atomic supplier payout + automatic buyer refund</li>
+        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Receipt parity on tested runs: match &amp; no-match emit 87/87 matching event signatures (0-gas delta)</li>
       </ul>
       <div class="btn-row">
         <a class="btn-link" href="./setup-testnet.html">Launch Blind Escrow &rarr;</a>
@@ -64,12 +64,12 @@
 <div class="trust-bar" aria-label="Verified Zama FHE and BNB Testnet guarantees">
   <div class="trust-inner">
     <div class="trust-item">
-      <span class="trust-val">100% Encrypted</span>
-      <span class="trust-lbl">Choices, outcomes &amp; cUSDT balances via Zama FHE</span>
+      <span class="trust-val">Encrypted Terms</span>
+      <span class="trust-lbl">Choices, outcomes &amp; actual cUSDT transfers via Zama FHE</span>
     </div>
     <div class="trust-item">
-      <span class="trust-val">87 / 87 Events · 0 Gas Δ</span>
-      <span class="trust-lbl">Identical Blind Escrow trace (match vs. no-match)</span>
+      <span class="trust-val">87 / 87 Logs · 0 Gas Δ</span>
+      <span class="trust-lbl">Matching event signature order &amp; gas on tested Blind Escrow runs</span>
     </div>
     <div class="trust-item">
       <span class="trust-val">0% Middleman Fee</span>
@@ -77,7 +77,7 @@
     </div>
     <div class="trust-item">
       <span class="trust-val">Auditor ACL</span>
-      <span class="trust-lbl">Selective read-only decryption for compliance</span>
+      <span class="trust-lbl">Optional read-only auditor decryption</span>
     </div>
   </div>
 </div>
@@ -85,7 +85,7 @@
 <main class="page">
   <section class="section-head">
     <h2>Why Confidentiality Is Essential to This Use Case</h2>
-    <p>Without Fully Homomorphic Encryption, on-chain B2B negotiation and escrow break down commercially. Zama FHE is not an add-on — it is the only way both sides can lock funds and negotiate safely on a public chain.</p>
+    <p>Without Fully Homomorphic Encryption, on-chain B2B negotiation and escrow break down commercially. Zama FHE is not an add-on — it makes public-chain Blind Escrow practical without exposing bids to competitors or middlemen.</p>
   </section>
 
   <div class="usecase-grid" aria-label="Why confidentiality is essential">
@@ -144,9 +144,9 @@
       <div>
         <h2>
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          Interactive Simulator + Live BscScan X-Ray
+          Interactive Simulator + Simulated BscScan X-Ray
         </h2>
-        <span class="helper">Test Supplier, Buyer, Auditor, and Observer on the left while watching what public BscScan actually sees on the right.</span>
+        <span class="helper">Local simulation with sample handles: test Supplier, Buyer, Auditor, and Observer on the left while previewing what a public explorer sees on the right (live BNB Testnet proofs are linked below).</span>
       </div>
       <div style="min-width:210px">
         <label for="role" style="margin-top:0">Active view</label>
@@ -187,9 +187,9 @@
         <span class="helper">All dates are in UTC. Original due date: 15 Feb 2027. A matched outcome may still imply that earlier options were not accepted by the counterparty.</span>
       </div>
 
-      <aside class="xray-terminal" aria-label="Live BscScan X-Ray public observer view">
+      <aside class="xray-terminal" aria-label="Simulated BscScan X-Ray public observer view">
         <div class="xray-header">
-          <span class="xray-title">BscScan X-Ray · Public View</span>
+          <span class="xray-title">Simulated BscScan X-Ray · Sample Handles</span>
           <span class="xray-pill" id="xray-phase">WAITING</span>
         </div>
         <div class="xray-kv">
@@ -228,7 +228,7 @@
     <div class="usecase-card">
       <span class="usecase-tag">Cross-Border Trade</span>
       <h3>Confidential Trade Escrow</h3>
-      <p>Importers lock encrypted cUSDT up front; exporters ship with cryptographic certainty of payment while keeping unit pricing hidden from rival distributors.</p>
+      <p>Importers lock encrypted testnet cUSDT up front; exporters verify locked funds via FHE ACL before shipping while keeping unit pricing hidden from rival distributors.</p>
     </div>
     <div class="usecase-card">
       <span class="usecase-tag">High-Value Assets</span>
@@ -299,7 +299,7 @@
         </thead>
         <tbody>
           <tr>
-            <td>Contract address, parties, deadline, escrow funded / finalized flags</td>
+            <td>Contract address, parties, 4 candidate payouts, <code>escrowCap</code>, deadline, funded/finalized flags</td>
             <td><span class="tag-visible">Visible</span></td>
             <td><span class="tag-visible">Visible</span></td>
             <td><span class="tag-visible">Visible</span></td>
@@ -320,7 +320,7 @@
       </table>
     </div>
 
-    <p class="helper" style="margin-top:0"><strong>Verified on BNB Smart Chain Testnet (Chain ID 97):</strong> Blind Escrow parity (<a href="https://testnet.bscscan.com/tx/0x7a1a71ff3ca07a3d50f8b8d58b7ee76fbe23c39052b86f865d09086f1db8e771" target="_blank" rel="noopener">match: 9,700 + 200 refund</a> vs. <a href="https://testnet.bscscan.com/tx/0x18a59cb5da2ca01c061f16dfcc745bd55116a1bbb3de7017b9b74f1b90c9b5a6" target="_blank" rel="noopener">no-match: 0 + 9,900 refund</a>: <strong>87/87 identical FHE events, 0-gas delta</strong>) and matching-only parity (<a href="https://testnet.bscscan.com/tx/0xbf2d3c43e884eab8385744b1e4983603b515d7001f66f5356009491a68b08c7c" target="_blank" rel="noopener">match</a> vs. <a href="https://testnet.bscscan.com/tx/0xf676db3230a101ee285fc631ea0b3728e9621c39e6d99601fdb584bfe5d67141" target="_blank" rel="noopener">no-match</a>: 26/26 FHE events).</p>
+    <p class="helper" style="margin-top:0"><strong>Verified on BNB Smart Chain Testnet (Chain ID 97, ERC-7984-style testnet cUSDT faucet):</strong> Blind Escrow receipt parity on tested runs (<a href="https://testnet.bscscan.com/tx/0x7a1a71ff3ca07a3d50f8b8d58b7ee76fbe23c39052b86f865d09086f1db8e771" target="_blank" rel="noopener">match: 9,700 + 200 refund</a> vs. <a href="https://testnet.bscscan.com/tx/0x18a59cb5da2ca01c061f16dfcc745bd55116a1bbb3de7017b9b74f1b90c9b5a6" target="_blank" rel="noopener">no-match: 0 + 9,900 refund</a>: <strong>87/87 matching event signatures, 356-byte calldata, 0-gas delta</strong>) and matching-only parity (<a href="https://testnet.bscscan.com/tx/0xbf2d3c43e884eab8385744b1e4983603b515d7001f66f5356009491a68b08c7c" target="_blank" rel="noopener">match</a> vs. <a href="https://testnet.bscscan.com/tx/0xf676db3230a101ee285fc631ea0b3728e9621c39e6d99601fdb584bfe5d67141" target="_blank" rel="noopener">no-match</a>: 26/26 event signatures).</p>
 
     <div class="footer-links">
       <a id="link-escrow-live" class="btn-link" href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Inspect Live Blind Escrow Instance</a>
