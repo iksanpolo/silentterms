@@ -6,7 +6,11 @@
   <title>Interactive Match Vault Simulator — SilentTerms</title>
   <meta name="description" content="Try both sides of an encrypted early-payment invoice deal with animated Zama FHE Match Vault visualization and simulated BscScan X-Ray." />
   <link rel="stylesheet" href="./styles.css" />
-</head>
+<style>
+.story{background:#eef7f2;color:#173f36;padding:clamp(18px,4vw,42px);border-left:4px solid #148063;margin:1rem 0;border-radius:12px}
+.story h2{font-size:clamp(1.4rem,3vw,2.25rem);margin:.5rem 0}.story ol{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;margin:1rem 0;list-style:none}.story li{padding:.35rem .7rem;background:white;border-radius:6px}.story li.picked{background:#155540;color:white}.story [hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){.story .arrive{animation:story-in .5s ease-out}@keyframes story-in{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style></head>
 <body>
   <header class="site-header">
     <div class="container nav-bar">
@@ -37,7 +41,7 @@
     <div class="container">
       <h1>Interactive Match Vault Simulator</h1>
       <p>
-        Experience both sides of a $10,000 B2B invoice without connecting a wallet. Submit encrypted choices as Supplier and Buyer, watch the Match Vault clear in ciphertext, and inspect what the public sees on BscScan.
+        What if a buyer and a supplier could find a deal without showing each other how far they would compromise? Pick a story and watch what happens. No wallet needed.
       </p>
     </div>
   </section>
@@ -53,10 +57,19 @@
           <button type="button" class="role-tab scenario-tab" data-scenario="milestone" role="tab" aria-selected="false">3. Milestone Incentive ($20k)</button>
         </div>
         <div class="action-row" style="margin-top:0">
-          <button type="button" id="preset-match" class="btn btn-primary btn-sm">Auto-Play Match (Sim)</button>
-          <button type="button" id="preset-nomatch" class="btn btn-outline btn-sm">Auto-Play No-Match (Sim)</button>
+          <button type="button" id="preset-match" class="btn btn-primary btn-sm">Watch an agreement</button>
+          <button type="button" id="preset-nomatch" class="btn btn-outline btn-sm">Watch a disagreement</button>
         </div>
       </div>
+
+      <section class="story" aria-label="Guided example">
+        <small>Practice deal · No real funds move</small>
+        <div aria-live="polite"><h2 id="story-title">Four offers, two private lists</h2>
+        <p id="story-line"></p></div>
+        <ol id="story-offers" aria-label="Public offers"></ol>
+        <button id="story-pause" class="btn btn-outline btn-sm" hidden>Pause story</button>
+        <button id="story-next" class="btn btn-outline btn-sm" hidden>Next step</button>
+      </section>
 
       <!-- ANIMATED MATCH VAULT CHAMBER -->
       <section id="chamber" class="vault-chamber-card" aria-label="Animated SilentTerms Match Vault chamber">
@@ -348,6 +361,7 @@ function updateMotionStage() {
     if (coreLabel) coreLabel.textContent = isMatch ? 'SETTLED' : 'RETURNED';
     if (nodeSupPayout) nodeSupPayout.textContent = role.value === 'observer' ? 'Payout: [encrypted]' : `Payout: ${paid.toLocaleString()} cUSDT`;
     if (nodeBuyRefund) nodeBuyRefund.textContent = role.value === 'observer' ? 'Return: [encrypted]' : `Return: ${ret.toLocaleString()} cUSDT`;
+    if (role.value === 'observer') { chamberPhaseText.textContent = 'Settlement complete · Outcome encrypted'; coreLabel.textContent = 'FINALIZED'; }
     if (xrayPhase) xrayPhase.textContent = 'FINALIZED';
     if (xrayVault) xrayVault.textContent = 'Match Vault cleared atomically (0 reverts)';
     if (xraySup) xraySup.textContent = '0x7a3f92d1…c91e (euint8 · private)';
@@ -467,7 +481,10 @@ expire.addEventListener('click', () => {
   render();
 });
 
+let storyTimer;
+let stopStory = () => {};
 function resetState() {
+  stopStory();
   state.supplier = null;
   state.buyer = null;
   state.finalized = false;
@@ -513,42 +530,59 @@ if (typeof document.querySelectorAll === 'function') {
     });
   });
 
-  const presetMatch = document.querySelector('#preset-match');
-  const presetNoMatch = document.querySelector('#preset-nomatch');
-  if (presetMatch) {
-    presetMatch.addEventListener('click', () => {
-      resetState();
-      state.supplier = 2 | 4;
-      flashRow('#xray-row-sup');
-      render();
-      setTimeout(() => {
-        state.buyer = 1 | 2;
-        state.match = 1;
-        state.finalized = true;
-        flashRow('#xray-row-buy');
-        flashRow('#xray-row-vault');
-        flashRow('#xray-row-transfer');
-        render();
-      }, 650);
-    });
+  const title = document.querySelector('#story-title');
+  const line = document.querySelector('#story-line');
+  const offers = document.querySelector('#story-offers');
+  const pause = document.querySelector('#story-pause');
+  const next = document.querySelector('#story-next');
+  let step = 0, agreement = true, paused = false;
+  const scenes = {
+    discount: ['The supplier wants to be paid sooner.', 'The buyer will pay earlier for a discount.'],
+    'price-tiers': ['The supplier chooses wholesale prices it can accept.', 'The buyer chooses prices within its budget.'],
+    milestone: ['The supplier chooses acceptable milestone payouts.', 'The buyer chooses payouts it would approve. The vault does not check delivery.']
+  };
+  function showStep() {
+    const scene = scenes[Object.keys(SCENARIOS).find(k => SCENARIOS[k] === activeScenario)];
+    title.textContent = ['Four offers, two private lists', '1. The buyer sets money aside', '2. The supplier seals its choices', '3. The buyer seals its choices', '4. The vault settles the deal'][step];
+    const amount = agreement ? payouts[1] : 0;
+    line.textContent = [
+      scene.join(' ') + ' Choose a story above to begin.',
+      'The buyer puts ' + vaultCap.toLocaleString() + ' test cUSDT in the vault, enough for any offer below.',
+      scene[0] + ' In this example it accepts ' + (agreement ? 'offers 2 and 3.' : 'only offer 2.') + ' Its bargaining limits stay private.',
+      scene[1] + ' Its example list contains ' + (agreement ? 'offers 1 and 2.' : 'only offer 3.') + ' The vault compares both lists while they are encrypted.',
+      (agreement ? 'Offer 2 is the first offer both accepted. ' : 'Their lists have no offer in common. ') + 'The supplier receives ' + amount.toLocaleString() + ' test cUSDT and the buyer gets ' + (vaultCap-amount).toLocaleString() + ' back. Only authorized wallets can read the outcome.'
+    ][step];
+    offers.replaceChildren(...payouts.map((value,i) => {
+      const item = document.createElement('li');
+      item.textContent = (i+1) + ' · ' + value.toLocaleString() + ' cUSDT';
+      item.classList.toggle('picked',step===4 && agreement && i===1);
+      return item;
+    }));
+    line.classList.remove('arrive'); void line.offsetWidth; line.classList.add('arrive');
+    next.hidden = pause.hidden = step===0 || step===4;
+    pause.textContent = paused ? 'Resume story' : 'Pause story';
   }
-  if (presetNoMatch) {
-    presetNoMatch.addEventListener('click', () => {
-      resetState();
-      state.supplier = 2;
-      flashRow('#xray-row-sup');
-      render();
-      setTimeout(() => {
-        state.buyer = 4;
-        state.match = -1;
-        state.finalized = true;
-        flashRow('#xray-row-buy');
-        flashRow('#xray-row-vault');
-        flashRow('#xray-row-transfer');
-        render();
-      }, 650);
-    });
+  function advance() {
+    clearTimeout(storyTimer);
+    step++;
+    if(step===2) state.supplier = agreement ? 6 : 2;
+    if(step===3) state.buyer = agreement ? 3 : 4;
+    if(step===4) { state.finalized=true; state.match=agreement ? 1 : -1; }
+    render(); showStep();
+    if(!paused && step<4) storyTimer=setTimeout(advance,5500);
   }
+  function start(match) {
+    resetState(); agreement=match; paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches; advance();
+  }
+  stopStory = () => { clearTimeout(storyTimer); step=0; showStep(); };
+  pause.onclick = () => { paused=!paused; clearTimeout(storyTimer); if(!paused) storyTimer=setTimeout(advance,5500); showStep(); };
+  next.onclick=advance;
+  document.querySelector('#preset-match').onclick=()=>start(true);
+  document.querySelector('#preset-nomatch').onclick=()=>start(false);
+  for(const control of [role,expire,form,...document.querySelectorAll('[data-role]')]) {
+    control.addEventListener(control===form?'submit':control===role?'change':'click',()=>{if(step>0 && step<4)resetState(); else stopStory();},true);
+  }
+  showStep();
 }
 
 render();
