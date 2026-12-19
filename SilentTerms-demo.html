@@ -45,12 +45,25 @@
   <main class="section" style="padding-top:32px;padding-bottom:64px">
     <div class="container">
 
+      <!-- SCENARIO SWITCHER (3 REAL-WORLD B2B PATTERNS) -->
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div class="role-tabs" style="margin-bottom:0" role="tablist" aria-label="Choose B2B deal pattern">
+          <button type="button" class="role-tab scenario-tab active" data-scenario="discount" role="tab" aria-selected="true">1. Early-Payment Discount ($10k)</button>
+          <button type="button" class="role-tab scenario-tab" data-scenario="price-tiers" role="tab" aria-selected="false">2. Sealed Price Tiers ($50k)</button>
+          <button type="button" class="role-tab scenario-tab" data-scenario="milestone" role="tab" aria-selected="false">3. Milestone Incentive ($20k)</button>
+        </div>
+        <div class="action-row" style="margin-top:0">
+          <button type="button" id="preset-match" class="btn btn-primary btn-sm">Auto-Play Match (Sim)</button>
+          <button type="button" id="preset-nomatch" class="btn btn-outline btn-sm">Auto-Play No-Match (Sim)</button>
+        </div>
+      </div>
+
       <!-- ANIMATED MATCH VAULT CHAMBER -->
       <section id="chamber" class="vault-chamber-card" aria-label="Animated SilentTerms Match Vault chamber">
         <div class="chamber-top">
           <div>
             <strong style="font-size:1.02rem;color:#ffffff">SilentTerms Match Vault Motion Stage</strong>
-            <div style="font-size:0.84rem;color:#b6c6de">Sample invoice: $10,000 USD · Vault cap held: 9,900 test cUSDT · Local simulation</div>
+            <div id="chamber-subtitle" style="font-size:0.84rem;color:#b6c6de">Sample invoice: $10,000 USD · Vault cap held: 9,900 test cUSDT · Local simulation</div>
           </div>
           <span id="chamber-pill" class="chamber-status-pill">
             <span class="live-dot" aria-hidden="true"></span>
@@ -159,29 +172,29 @@
               <label class="option-row">
                 <input type="checkbox" value="1" />
                 <span class="option-meta">
-                  <strong>17 Dec 2026 · 5% discount</strong>
-                  <span>Net payout: 9,500 cUSDT to Supplier · 400 cUSDT returned to Buyer</span>
+                  <strong id="sim-opt-title-0">17 Dec 2026 · 5% discount</strong>
+                  <span id="sim-opt-sub-0">Net payout: 9,500 cUSDT to Supplier · 400 cUSDT returned to Buyer</span>
                 </span>
               </label>
               <label class="option-row">
                 <input type="checkbox" value="2" />
                 <span class="option-meta">
-                  <strong>24 Dec 2026 · 3% discount</strong>
-                  <span>Net payout: 9,700 cUSDT to Supplier · 200 cUSDT returned to Buyer</span>
+                  <strong id="sim-opt-title-1">24 Dec 2026 · 3% discount</strong>
+                  <span id="sim-opt-sub-1">Net payout: 9,700 cUSDT to Supplier · 200 cUSDT returned to Buyer</span>
                 </span>
               </label>
               <label class="option-row">
                 <input type="checkbox" value="4" />
                 <span class="option-meta">
-                  <strong>31 Dec 2026 · 2% discount</strong>
-                  <span>Net payout: 9,800 cUSDT to Supplier · 100 cUSDT returned to Buyer</span>
+                  <strong id="sim-opt-title-2">31 Dec 2026 · 2% discount</strong>
+                  <span id="sim-opt-sub-2">Net payout: 9,800 cUSDT to Supplier · 100 cUSDT returned to Buyer</span>
                 </span>
               </label>
               <label class="option-row">
                 <input type="checkbox" value="8" />
                 <span class="option-meta">
-                  <strong>07 Jan 2027 · 1% discount</strong>
-                  <span>Net payout: 9,900 cUSDT to Supplier · 0 cUSDT returned to Buyer</span>
+                  <strong id="sim-opt-title-3">07 Jan 2027 · 1% discount</strong>
+                  <span id="sim-opt-sub-3">Net payout: 9,900 cUSDT to Supplier · 0 cUSDT returned to Buyer</span>
                 </span>
               </label>
             </div>
@@ -255,8 +268,33 @@
   </footer>
 
 <script>
-const options = ['17 Dec 2026 · 5%', '24 Dec 2026 · 3%', '31 Dec 2026 · 2%', '07 Jan 2027 · 1%'];
-const payouts = [9500, 9700, 9800, 9900];
+const SCENARIOS = {
+  discount: {
+    subtitle: 'Early-Payment Discount ($10,000 invoice) · Vault cap held: 9,900 test cUSDT · Local simulation',
+    cap: 9900,
+    options: ['17 Dec 2026 · 5%', '24 Dec 2026 · 3%', '31 Dec 2026 · 2%', '07 Jan 2027 · 1%'],
+    titles: ['17 Dec 2026 · 5% discount', '24 Dec 2026 · 3% discount', '31 Dec 2026 · 2% discount', '07 Jan 2027 · 1% discount'],
+    payouts: [9500, 9700, 9800, 9900],
+  },
+  'price-tiers': {
+    subtitle: 'Sealed Price Tiers ($50,000 wholesale deal) · Vault cap held: 50,000 test cUSDT · Local simulation',
+    cap: 50000,
+    options: ['Tier 1 · $42,000 (84%)', 'Tier 2 · $45,000 (90%)', 'Tier 3 · $48,000 (96%)', 'Tier 4 · $50,000 (100%)'],
+    titles: ['Tier 1 · $42,000 wholesale price', 'Tier 2 · $45,000 wholesale price', 'Tier 3 · $48,000 wholesale price', 'Tier 4 · $50,000 wholesale price'],
+    payouts: [42000, 45000, 48000, 50000],
+  },
+  milestone: {
+    subtitle: 'Milestone Incentive ($20,000 contract) · Vault cap held: 20,000 test cUSDT · Local simulation',
+    cap: 20000,
+    options: ['Early Delivery · 100%', 'On-Time · 98%', 'Grace Window · 95%', 'Extended · 92%'],
+    titles: ['Early Delivery · 100% payout', 'On-Time Delivery · 98% payout', 'Grace Window · 95% payout', 'Extended Window · 92% payout'],
+    payouts: [20000, 19600, 19000, 18400],
+  },
+};
+let activeScenario = SCENARIOS.discount;
+let options = activeScenario.options;
+let payouts = activeScenario.payouts;
+let vaultCap = activeScenario.cap;
 const role = document.querySelector('#role');
 const form = document.querySelector('#preferences');
 const expire = document.querySelector('#expire');
@@ -264,6 +302,7 @@ const reset = document.querySelector('#reset');
 const result = document.querySelector('#result');
 
 const chamber = document.querySelector('#chamber');
+const chamberSubtitle = document.querySelector('#chamber-subtitle');
 const chamberPhaseText = document.querySelector('#chamber-phase-text');
 const nodeSupState = document.querySelector('#node-sup-state');
 const nodeSupSub = document.querySelector('#node-sup-sub');
@@ -298,13 +337,13 @@ function updateMotionStage() {
 
   if (nodeSupState) nodeSupState.textContent = state.supplier !== null ? 'Sealed bitmask sent' : 'Ready to choose';
   if (nodeSupSub) nodeSupSub.textContent = state.supplier !== null ? 'Handle: 0x7a3f…c91e' : 'Encrypted mask: pending';
-  if (nodeBuyState) nodeBuyState.textContent = state.buyer !== null ? 'Sealed bitmask sent' : '9,900 cUSDT held';
+  if (nodeBuyState) nodeBuyState.textContent = state.buyer !== null ? 'Sealed bitmask sent' : `${vaultCap.toLocaleString()} cUSDT held`;
   if (nodeBuySub) nodeBuySub.textContent = state.buyer !== null ? 'Handle: 0x4b91…88f0' : 'Encrypted mask: pending';
 
   if (state.finalized) {
     const isMatch = state.match >= 0;
     const paid = isMatch ? payouts[state.match] : 0;
-    const ret = 9900 - paid;
+    const ret = vaultCap - paid;
     if (chamberPhaseText) chamberPhaseText.textContent = isMatch ? 'Cleared in ciphertext · Payout & return complete' : 'No overlap · 100% held funds returned to Buyer';
     if (coreLabel) coreLabel.textContent = isMatch ? 'SETTLED' : 'RETURNED';
     if (nodeSupPayout) nodeSupPayout.textContent = role.value === 'observer' ? 'Payout: [encrypted]' : `Payout: ${paid.toLocaleString()} cUSDT`;
@@ -318,7 +357,7 @@ function updateMotionStage() {
     if (chamberPhaseText) chamberPhaseText.textContent = 'Deadline passed · Buyer can reclaim 100% held funds';
     if (coreLabel) coreLabel.textContent = 'EXPIRED';
     if (nodeSupPayout) nodeSupPayout.textContent = 'Payout: 0 cUSDT';
-    if (nodeBuyRefund) nodeBuyRefund.textContent = 'Reclaimable: 9,900 cUSDT';
+    if (nodeBuyRefund) nodeBuyRefund.textContent = `Reclaimable: ${vaultCap.toLocaleString()} cUSDT`;
     if (xrayPhase) xrayPhase.textContent = 'EXPIRED';
     if (xrayVault) xrayVault.textContent = 'Deadline reached · Buyer calls reclaim function for 100% return';
   } else {
@@ -328,7 +367,7 @@ function updateMotionStage() {
     if (nodeSupPayout) nodeSupPayout.textContent = 'Payout: —';
     if (nodeBuyRefund) nodeBuyRefund.textContent = 'Return: —';
     if (xrayPhase) xrayPhase.textContent = count === 0 ? 'VAULT FUNDED' : '1 OF 2 SEALED';
-    if (xrayVault) xrayVault.textContent = '9,900 cUSDT held · handle 0x9c4e…21af (euint64)';
+    if (xrayVault) xrayVault.textContent = `${vaultCap.toLocaleString()} cUSDT held · handle 0x9c4e…21af (euint64)`;
     if (xraySup) xraySup.textContent = state.supplier !== null ? '0x7a3f92d1…c91e (euint8 · private)' : 'Not submitted yet';
     if (xrayBuy) xrayBuy.textContent = state.buyer !== null ? '0x4b91e04c…88f0 (euint8 · private)' : 'Not submitted yet';
     if (xrayTransfer) xrayTransfer.textContent = 'Pending both encrypted submissions';
@@ -349,17 +388,17 @@ function render() {
       result.textContent = 'Negotiation finalized. Encrypted outcome and settlement amounts are hidden from public observers.';
     } else if (who === 'auditor') {
       result.textContent = state.match >= 0
-        ? `Auditor decrypted outcome: ${options[state.match]} (UTC) · Match Vault settled ${payouts[state.match].toLocaleString()} cUSDT to supplier & returned ${(9900 - payouts[state.match]).toLocaleString()} cUSDT to buyer.`
-        : 'Auditor decrypted outcome: No common date. Match Vault returned 9,900 cUSDT to buyer.';
+        ? `Auditor decrypted outcome: ${options[state.match]} (UTC) · Match Vault settled ${payouts[state.match].toLocaleString()} cUSDT to supplier & returned ${(vaultCap - payouts[state.match]).toLocaleString()} cUSDT to buyer.`
+        : `Auditor decrypted outcome: No common date. Match Vault returned ${vaultCap.toLocaleString()} cUSDT to buyer.`;
       tone = 'success';
     } else {
       result.textContent = state.match >= 0
-        ? `Agreement: ${options[state.match]} (UTC) · Match Vault settled ${payouts[state.match].toLocaleString()} cUSDT to supplier & returned ${(9900 - payouts[state.match]).toLocaleString()} cUSDT to buyer.`
-        : 'No common date. The invoice stays on its original schedule (Match Vault returned 9,900 cUSDT to buyer).';
+        ? `Agreement: ${options[state.match]} (UTC) · Match Vault settled ${payouts[state.match].toLocaleString()} cUSDT to supplier & returned ${(vaultCap - payouts[state.match]).toLocaleString()} cUSDT to buyer.`
+        : `No common date. The invoice stays on its original schedule (Match Vault returned ${vaultCap.toLocaleString()} cUSDT to buyer).`;
       tone = state.match >= 0 ? 'success' : 'warn';
     }
   } else if (state.expired) {
-    result.textContent = 'Deadline passed without both submissions. The invoice stays on its original schedule and the buyer can reclaim 9,900 cUSDT.';
+    result.textContent = `Deadline passed without both submissions. The invoice stays on its original schedule and the buyer can reclaim ${vaultCap.toLocaleString()} cUSDT.`;
     tone = 'warn';
   } else if (!isParticipant) {
     result.textContent = who === 'auditor'
@@ -384,10 +423,10 @@ role.addEventListener('change', () => {
 });
 
 if (typeof document.querySelectorAll === 'function') {
-  document.querySelectorAll('.role-tab').forEach(btn => {
+  document.querySelectorAll('.role-tab[data-role]').forEach(btn => {
     btn.addEventListener('click', () => {
       role.value = btn.getAttribute('data-role');
-      document.querySelectorAll('.role-tab').forEach(b => {
+      document.querySelectorAll('.role-tab[data-role]').forEach(b => {
         const active = b === btn;
         b.classList.toggle('active', active);
         b.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -428,7 +467,7 @@ expire.addEventListener('click', () => {
   render();
 });
 
-reset.addEventListener('click', () => {
+function resetState() {
   state.supplier = null;
   state.buyer = null;
   state.finalized = false;
@@ -438,14 +477,79 @@ reset.addEventListener('click', () => {
   form.reset();
   role.value = 'supplier';
   if (typeof document.querySelectorAll === 'function') {
-    document.querySelectorAll('.role-tab').forEach(b => {
+    document.querySelectorAll('.role-tab[data-role]').forEach(b => {
       const active = b.getAttribute('data-role') === 'supplier';
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', active ? 'true' : 'false');
     });
   }
   render();
-});
+}
+
+reset.addEventListener('click', resetState);
+
+if (typeof document.querySelectorAll === 'function') {
+  document.querySelectorAll('.scenario-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-scenario');
+      if (!SCENARIOS[key]) return;
+      activeScenario = SCENARIOS[key];
+      options = activeScenario.options;
+      payouts = activeScenario.payouts;
+      vaultCap = activeScenario.cap;
+      if (chamberSubtitle) chamberSubtitle.textContent = activeScenario.subtitle;
+      activeScenario.titles.forEach((t, i) => {
+        const titleEl = document.querySelector('#sim-opt-title-' + i);
+        const subEl = document.querySelector('#sim-opt-sub-' + i);
+        if (titleEl) titleEl.textContent = t;
+        if (subEl) subEl.textContent = `Net payout: ${payouts[i].toLocaleString()} cUSDT to Supplier · ${(vaultCap - payouts[i]).toLocaleString()} cUSDT returned to Buyer`;
+      });
+      document.querySelectorAll('.scenario-tab').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      resetState();
+    });
+  });
+
+  const presetMatch = document.querySelector('#preset-match');
+  const presetNoMatch = document.querySelector('#preset-nomatch');
+  if (presetMatch) {
+    presetMatch.addEventListener('click', () => {
+      resetState();
+      state.supplier = 2 | 4;
+      flashRow('#xray-row-sup');
+      render();
+      setTimeout(() => {
+        state.buyer = 1 | 2;
+        state.match = 1;
+        state.finalized = true;
+        flashRow('#xray-row-buy');
+        flashRow('#xray-row-vault');
+        flashRow('#xray-row-transfer');
+        render();
+      }, 650);
+    });
+  }
+  if (presetNoMatch) {
+    presetNoMatch.addEventListener('click', () => {
+      resetState();
+      state.supplier = 2;
+      flashRow('#xray-row-sup');
+      render();
+      setTimeout(() => {
+        state.buyer = 4;
+        state.match = -1;
+        state.finalized = true;
+        flashRow('#xray-row-buy');
+        flashRow('#xray-row-vault');
+        flashRow('#xray-row-transfer');
+        render();
+      }, 650);
+    });
+  }
+}
 
 render();
 </script>

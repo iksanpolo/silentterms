@@ -79,7 +79,12 @@ const payoutInputs = [
   document.querySelector<HTMLInputElement>('#pay-3')!,
   document.querySelector<HTMLInputElement>('#pay-4')!,
 ];
-const formInputs = [...modeRadios, buyerInput, supplierInput, auditorInput, refInput, ...optionInputs, cusdtInput, ...payoutInputs];
+const templateRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="deal-template"]')];
+const baseAmountInput = document.querySelector<HTMLInputElement>('#base-amount');
+const applyTemplateBtn = document.querySelector<HTMLButtonElement>('#apply-template');
+const vaultCapPreview = document.querySelector<HTMLElement>('#vault-cap-preview');
+const templateExplainer = document.querySelector<HTMLElement>('#template-explainer');
+const formInputs = [...modeRadios, ...templateRadios, ...(baseAmountInput ? [baseAmountInput] : []), buyerInput, supplierInput, auditorInput, refInput, ...optionInputs, cusdtInput, ...payoutInputs];
 
 const connectWalletBtn = document.querySelector<HTMLButtonElement>('#connect-wallet')!;
 const faucetBtn = document.querySelector<HTMLButtonElement>('#faucet-btn')!;
@@ -138,19 +143,95 @@ function selectedMode(): DeployMode {
   return checked === 'settlement' || checked === 'base' ? checked : 'escrow';
 }
 
+type DealTemplate = 'discount' | 'price-tiers' | 'milestone';
+
+const DEAL_TEMPLATES: Record<DealTemplate, {
+  defaultBase: number;
+  refPrefix: string;
+  labels: readonly [string, string, string, string];
+  ratios: readonly [number, number, number, number];
+  explain: (base: number, cap: number, opt2: number) => string;
+}> = {
+  discount: {
+    defaultBase: 10000,
+    refPrefix: 'INV-DISC-001',
+    labels: ['17 Dec 2026 · 5% discount', '24 Dec 2026 · 3% discount', '31 Dec 2026 · 2% discount', '16 Jan 2027 · 1% discount'],
+    ratios: [0.95, 0.97, 0.98, 0.99],
+    explain: (base, cap, opt2) =>
+      `Early-Payment Discount on a ${base.toLocaleString()} cUSDT invoice: Buyer sets aside ${cap.toLocaleString()} cUSDT (highest option) in the Match Vault. If Option 2 (${opt2.toLocaleString()} cUSDT) matches, ${opt2.toLocaleString()} goes to supplier and ${(cap - opt2).toLocaleString()} returns automatically to buyer.`,
+  },
+  'price-tiers': {
+    defaultBase: 50000,
+    refPrefix: 'RFQ-PRICE-001',
+    labels: ['Tier 1 · 84% of ask', 'Tier 2 · 90% of ask', 'Tier 3 · 96% of ask', 'Tier 4 · 100% of ask'],
+    ratios: [0.84, 0.90, 0.96, 1.00],
+    explain: (base, cap, opt2) =>
+      `Sealed Price Tiers on a ${base.toLocaleString()} cUSDT wholesale or asset deal: Buyer locks ${cap.toLocaleString()} cUSDT ceiling. If both sides overlap at Tier 2 (${opt2.toLocaleString()} cUSDT), seller receives ${opt2.toLocaleString()} and buyer automatically receives ${(cap - opt2).toLocaleString()} back.`,
+  },
+  milestone: {
+    defaultBase: 20000,
+    refPrefix: 'MS-DELIV-001',
+    labels: ['Early Delivery · 100%', 'On-Time Delivery · 98%', 'Grace Window · 95%', 'Extended Window · 92%'],
+    ratios: [1.00, 0.98, 0.95, 0.92],
+    explain: (base, cap, opt2) =>
+      `Milestone Incentive on a ${base.toLocaleString()} cUSDT contract (target vault cap: ${cap.toLocaleString()} cUSDT): Both sides privately select acceptable payout options. The vault selects the first shared option in the agreed order—it does not verify milestone completion.`,
+  },
+};
+
+function selectedTemplate(): DealTemplate {
+  const checked = templateRadios.find(r => r.checked)?.value;
+  return checked === 'price-tiers' || checked === 'milestone' ? checked : 'discount';
+}
+
+function updateVaultCapPreview() {
+  if (!vaultCapPreview) return;
+  const nums = payoutInputs.map(i => Number(i.value)).filter(n => Number.isFinite(n) && n > 0);
+  const cap = nums.length ? Math.max(...nums) : 0;
+  vaultCapPreview.textContent = cap > 0 ? `Vault Cap: ${cap.toLocaleString()} cUSDT` : 'Vault Cap: —';
+}
+
+function applyDealTemplate(useDefaultBase = false) {
+  const tpl = DEAL_TEMPLATES[selectedTemplate()];
+  if (baseAmountInput && (useDefaultBase || !Number(baseAmountInput.value))) {
+    baseAmountInput.value = String(tpl.defaultBase);
+  }
+  const base = Math.max(10, Number(baseAmountInput?.value) || tpl.defaultBase);
+  const payouts = tpl.ratios.map(r => Math.round(base * r * 100) / 100);
+  const cap = Math.max(...payouts);
+
+  optionInputs.forEach((input, idx) => { input.value = tpl.labels[idx]; });
+  payoutInputs.forEach((input, idx) => { input.value = String(payouts[idx]); });
+  if (refInput && (!refInput.value || refInput.value.startsWith('ST-') || refInput.value.startsWith('INV-') || refInput.value.startsWith('RFQ-') || refInput.value.startsWith('MS-'))) {
+    refInput.value = tpl.refPrefix;
+  }
+  if (templateExplainer) {
+    templateExplainer.textContent = tpl.explain(base, cap, payouts[1]);
+  }
+  updateVaultCapPreview();
+}
+
+templateRadios.forEach(r => r.addEventListener('change', () => applyDealTemplate(true)));
+baseAmountInput?.addEventListener('input', () => applyDealTemplate(false));
+applyTemplateBtn?.addEventListener('click', () => applyDealTemplate(false));
+payoutInputs.forEach(i => i.addEventListener('input', updateVaultCapPreview));
+
 function applyUrlPrefill() {
   const params = new URLSearchParams(window.location.search);
   const mode = params.get('mode');
   if (mode === 'escrow' || mode === 'settlement' || mode === 'base') {
     modeRadios.forEach(r => { r.checked = r.value === mode; });
   }
-  const amount = Number(params.get('amount'));
-  if (Number.isFinite(amount) && amount > 0) {
-    const ratios = [0.95, 0.97, 0.98, 0.99];
-    payoutInputs.forEach((input, idx) => {
-      input.value = String(Math.round(amount * ratios[idx] * 100) / 100);
-    });
+  const tpl = params.get('template');
+  if (tpl === 'discount' || tpl === 'price-tiers' || tpl === 'milestone') {
+    templateRadios.forEach(r => { r.checked = r.value === tpl; });
+    applyDealTemplate(true);
   }
+  const amount = Number(params.get('amount'));
+  if (Number.isFinite(amount) && amount > 0 && baseAmountInput) {
+    baseAmountInput.value = String(amount);
+    applyDealTemplate(false);
+  }
+  updateVaultCapPreview();
   settlementFields.hidden = selectedMode() === 'base';
 }
 

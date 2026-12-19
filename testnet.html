@@ -68,7 +68,9 @@
         </div>
         <div class="action-row">
           <button type="button" data-action="read" class="btn btn-dark">Inspect instance</button>
-          <button type="button" id="copy-invite" class="btn btn-outline" hidden>Copy verified invite link</button>
+          <button type="button" id="load-matched-vault" class="btn btn-outline btn-sm">Load Finalized Testnet Vault (Match)</button>
+          <button type="button" id="load-nomatch-vault" class="btn btn-outline btn-sm">Load Finalized Testnet Vault (No-Match)</button>
+          <button type="button" id="copy-invite" class="btn btn-outline btn-sm" hidden>Copy verified invite link</button>
         </div>
         <output id="public-status" aria-live="polite" style="display:block;margin-top:12px"></output>
         <output id="copy-status" aria-live="polite" style="display:block;margin-top:8px"></output>
@@ -110,6 +112,7 @@
         <div class="action-row">
           <button type="button" data-action="approve-operator" class="btn btn-dark">Approve cUSDT operator (Buyer)</button>
           <button type="button" data-action="fund-escrow" id="btn-fund-escrow" class="btn btn-primary" hidden>Lock cUSDT in Match Vault (Buyer)</button>
+          <button type="button" data-action="verify-funded" id="btn-verify-funded" class="btn btn-outline" hidden>Check Locked Balance Privately (Decrypt)</button>
           <button type="button" data-action="refund-expired" id="btn-refund-expired" class="btn btn-outline" hidden>Reclaim Expired Vault Funds (Buyer)</button>
           <button type="button" data-action="retry-settlement" id="btn-retry-settlement" class="btn btn-outline" hidden>Retry settlement (retrySettlement)</button>
           <button type="button" data-action="decrypt-settlement" class="btn btn-outline">Decrypt payment, return &amp; cUSDT balance</button>

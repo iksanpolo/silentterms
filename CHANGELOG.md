@@ -2,6 +2,14 @@
 
 All notable changes to SilentTerms are documented in this file.
 
+## [3.1.0] - 2026-12-18
+
+### Three Real-World Deal Patterns, Auto-Calculator UX & Private Proof-of-Funds
+- **3 B2B Deal Templates + Base Amount Auto-Calculator (`setup-testnet.html`, `setup-testnet.ts`)**: Added one-click templates for **Early-Payment Discount**, **Sealed Price Tiers**, and **Milestone Incentive**, paired with a live **Total Invoice / Base Deal Amount** input that automatically recalculates all 4 options, payouts, and the live **Vault Cap** badge.
+- **3-Pattern Animated Simulator + Auto-Play Presets (`SilentTerms-demo.html`)**: Added scenario switcher across all three real-world B2B patterns ($10k discount, $50k sealed price tiers, $20k milestone incentive) plus 1-click **Auto-Play Match** and **Auto-Play No-Match** buttons.
+- **Check Locked Balance Privately & Quick-Load Finalized Vaults (`testnet.html`, `testnet.ts`)**: Added `Check Locked Balance Privately (Decrypt)` so authorized wallets can decrypt `fundedAmount` via EIP-712 before submitting preferences (distinguishing public `Funding recorded` status from private balance inspection), plus 1-click quick-load buttons for the finalized v2.0 BNB Testnet Match & No-Match vault examples.
+- **Repository documentation sync (`README.md`, `docs/BNB-Testnet-Verification.md`)**: Updated to `v3.1.0` Match Vault branding with live GitHub Pages links and verified `87/87` topic0 parity proofs.
+
 ## [3.0.0] - 2026-12-18
 
 ### Complete Brand Separation, Dedicated Marketing Landing Page & Motion Simulator

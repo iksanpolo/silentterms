@@ -32,6 +32,7 @@ const abi = parseAbi([
   'function submitted(address) view returns (bool)',
   'function result() view returns (bytes32)',
   'function dueAmount() view returns (bytes32)',
+  'function fundedAmount() view returns (bytes32)',
   'function settledAmount() view returns (bytes32)',
   'function refundedAmount() view returns (bytes32)',
   'function submit(bytes32 input, bytes proof)',
@@ -65,7 +66,10 @@ const settlementMeta = document.querySelector<HTMLOutputElement>('#settlement-me
 const settlementHelp = document.querySelector<HTMLElement>('#settlement-help')!;
 const settlementStatus = document.querySelector<HTMLOutputElement>('#settlement-status')!;
 const btnFundEscrow = document.querySelector<HTMLButtonElement>('#btn-fund-escrow')!;
+const btnVerifyFunded = document.querySelector<HTMLButtonElement>('#btn-verify-funded')!;
 const btnRefundExpired = document.querySelector<HTMLButtonElement>('#btn-refund-expired')!;
+const loadMatchedVaultBtn = document.querySelector<HTMLButtonElement>('#load-matched-vault');
+const loadNoMatchVaultBtn = document.querySelector<HTMLButtonElement>('#load-nomatch-vault');
 const btnRetrySettlement = document.querySelector<HTMLButtonElement>('#btn-retry-settlement')!;
 const connectWalletBtn = document.querySelector<HTMLButtonElement>('#connect-wallet')!;
 const faucetBtn = document.querySelector<HTMLButtonElement>('#faucet-btn')!;
@@ -204,13 +208,14 @@ function showInvoiceStatus(invoice: Awaited<ReturnType<typeof state>>) {
       ? `\nOn-chain net payouts: Opt 1: ${formatCUSDT(invoice.netPayouts[0])} · Opt 2: ${formatCUSDT(invoice.netPayouts[1])} · Opt 3: ${formatCUSDT(invoice.netPayouts[2])} · Opt 4: ${formatCUSDT(invoice.netPayouts[3])} cUSDT`
       : '';
     const escrowLine = invoice.isEscrow
-      ? `\nMatch Vault Cap: ${formatCUSDT(invoice.escrowCap ?? 0n)} cUSDT · Vault status: ${invoice.escrowFunded ? 'Funded & Locked' : 'Not funded yet'}${invoice.expiredRefunded ? ' · Expired return claimed' : ''}`
+      ? `\nMatch Vault Cap: ${formatCUSDT(invoice.escrowCap ?? 0n)} cUSDT · Vault status: ${invoice.escrowFunded ? 'Funding recorded (check locked balance privately before submitting)' : 'Not funded yet'}${invoice.expiredRefunded ? ' · Expired return claimed' : ''}`
       : '';
     settlementMeta.textContent = `cUSDT Token: ${invoice.token}\nBuyer cUSDT operator: ${invoice.operatorApproved ? 'Approved' : 'Not approved yet'}${escrowLine}${payoutLine}`;
     settlementHelp.textContent = invoice.isEscrow
       ? 'Buyer approves operator and locks cUSDT into the Match Vault up front. On match, supplier receives the encrypted net payout and buyer automatically receives the unused remainder (or 100% return on no-match / expiry).'
       : 'Buyer approves this contract as cUSDT operator before finalization. If buyer balance was insufficient at finalization, buyer can top up and click Retry settlement with zero double-spend risk.';
     btnFundEscrow.hidden = !invoice.isEscrow;
+    btnVerifyFunded.hidden = !invoice.isEscrow;
     btnRefundExpired.hidden = !invoice.isEscrow;
     btnRetrySettlement.hidden = invoice.isEscrow;
   } else {
@@ -425,7 +430,7 @@ async function run(action: string | undefined) {
   updateInvitePanel(address, invoice);
   if (action === 'read') return;
 
-  const isSettlementAction = action === 'approve-operator' || action === 'fund-escrow' || action === 'refund-expired' || action === 'retry-settlement' || action === 'decrypt-settlement';
+  const isSettlementAction = action === 'approve-operator' || action === 'fund-escrow' || action === 'verify-funded' || action === 'refund-expired' || action === 'retry-settlement' || action === 'decrypt-settlement';
   if (isSettlementAction && invoice.token === zeroAddress) {
     throw new Error('This instance is matching-only (no cUSDT settlement enabled).');
   }
@@ -520,6 +525,27 @@ async function run(action: string | undefined) {
     walletClient: client,
     relayers: { [chain.id]: web({ offloadEncrypt: true }) },
   }));
+
+  if (action === 'verify-funded') {
+    if (!invoice.isEscrow) throw new Error('This contract is not a Match Vault instance.');
+    if (!invoice.escrowFunded) throw new Error('Buyer has not funded the Match Vault yet.');
+    const allowedReaders = [invoice.buyer, invoice.supplier, ...(invoice.auditor !== zeroAddress ? [invoice.auditor] : [])]
+      .map(item => item.toLowerCase());
+    const fundedHandle = await publicClient.readContract({ ...contract, functionName: 'fundedAmount' });
+    if (fundedHandle === zeroHash) throw new Error('No encrypted funded balance handle recorded yet.');
+    const values = await sdk.decryption.decryptValues([{ encryptedValue: fundedHandle as Hex, contractAddress: address }]);
+    if (!allowedReaders.includes(account.toLowerCase())) {
+      throw new Error('QC failure: decryption service accepted an unauthorized observer wallet.');
+    }
+    const locked = BigInt(values[fundedHandle as Hex] as string | number | bigint);
+    const cap = invoice.escrowCap ?? 0n;
+    if (generation === requestedGeneration) {
+      settlementStatus.textContent = locked >= cap
+        ? `Balance checked privately: ${formatCUSDT(locked)} cUSDT currently held in the Match Vault (meets vault cap of ${formatCUSDT(cap)} cUSDT).`
+        : `Balance checked privately: ${formatCUSDT(locked)} cUSDT currently held in the Match Vault (below vault cap of ${formatCUSDT(cap)} cUSDT). A match may still pay 0 unless buyer tops up before finalization.`;
+    }
+    return;
+  }
 
   if (action === 'decrypt-settlement') {
     const allowedReaders = [invoice.buyer, invoice.supplier, ...(invoice.auditor !== zeroAddress ? [invoice.auditor] : [])]
@@ -626,7 +652,7 @@ async function triggerAction(action: string | undefined) {
   const choices = document.querySelector<HTMLFieldSetElement>('#choices')!;
   choices.disabled = true;
   const requestedGeneration = generation;
-  const targetOutput = (action === 'approve-operator' || action === 'fund-escrow' || action === 'refund-expired' || action === 'retry-settlement' || action === 'decrypt-settlement')
+  const targetOutput = (action === 'approve-operator' || action === 'fund-escrow' || action === 'verify-funded' || action === 'refund-expired' || action === 'retry-settlement' || action === 'decrypt-settlement')
     ? settlementStatus
     : actionStatus;
   targetOutput.textContent = '';
@@ -649,6 +675,15 @@ async function triggerAction(action: string | undefined) {
 for (const button of buttons) {
   button.addEventListener('click', () => void triggerAction(button.dataset.action));
 }
+
+loadMatchedVaultBtn?.addEventListener('click', () => {
+  addressInput.value = '0xd0fa014833dd7f8d01e1070229a91518b100998a';
+  void triggerAction('read');
+});
+loadNoMatchVaultBtn?.addEventListener('click', () => {
+  addressInput.value = '0x646b86a0dd6008abf9d12317d9767cc58f778009';
+  void triggerAction('read');
+});
 
 if (parsedInvite.malformedTerms) {
   renderMalformedInvite();

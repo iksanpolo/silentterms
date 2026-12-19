@@ -88,7 +88,7 @@
           </label>
         </div>
 
-        <div class="form-grid">
+        <div class="form-grid" style="margin-top:8px">
           <div class="field">
             <label for="buyer">Buyer public address</label>
             <input id="buyer" class="mono" autocomplete="off" spellcheck="false" placeholder="0x…" />
@@ -102,24 +102,71 @@
             <input id="auditor" class="mono" autocomplete="off" spellcheck="false" placeholder="0x… (leave blank for no auditor)" />
           </div>
           <div class="field">
-            <label for="invoice-ref">Invoice reference</label>
+            <label for="invoice-ref">Invoice / deal reference</label>
             <input id="invoice-ref" value="ST-001" maxlength="64" autocomplete="off" />
           </div>
-          <div class="field">
-            <label for="opt-1">Option 1 (earliest)</label>
-            <input id="opt-1" value="17 Dec 2026 · 5%" maxlength="80" autocomplete="off" />
+        </div>
+
+        <div style="margin-top:22px;padding:18px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--border)">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <strong style="font-size:0.98rem;color:var(--navy-950)">Deal Pattern &amp; Base Amount Auto-Calculator</strong>
+            <span id="vault-cap-preview" class="role-pill supplier">Vault Cap: 9,900 cUSDT</span>
           </div>
-          <div class="field">
-            <label for="opt-2">Option 2</label>
-            <input id="opt-2" value="24 Dec 2026 · 3%" maxlength="80" autocomplete="off" />
+
+          <div class="form-grid" role="radiogroup" aria-label="Deal template" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px">
+            <label class="option-row" style="align-items:flex-start">
+              <input type="radio" name="deal-template" value="discount" checked style="margin-top:3px" />
+              <span class="option-meta">
+                <strong>Early-Payment Discount</strong>
+                <span>4 early-pay tiers (5% / 3% / 2% / 1% off invoice amount).</span>
+              </span>
+            </label>
+            <label class="option-row" style="align-items:flex-start">
+              <input type="radio" name="deal-template" value="price-tiers" style="margin-top:3px" />
+              <span class="option-meta">
+                <strong>Sealed Price Tiers</strong>
+                <span>4 private wholesale or asset price steps (84% / 90% / 96% / 100%).</span>
+              </span>
+            </label>
+            <label class="option-row" style="align-items:flex-start">
+              <input type="radio" name="deal-template" value="milestone" style="margin-top:3px" />
+              <span class="option-meta">
+                <strong>Milestone Incentive</strong>
+                <span>4 delivery schedule tiers (100% / 98% / 95% / 92% of contract).</span>
+              </span>
+            </label>
           </div>
-          <div class="field">
-            <label for="opt-3">Option 3</label>
-            <input id="opt-3" value="31 Dec 2026 · 2%" maxlength="80" autocomplete="off" />
+
+          <div class="form-grid" style="margin-bottom:14px">
+            <div class="field">
+              <label for="base-amount">Total invoice / base deal amount (cUSDT)</label>
+              <input id="base-amount" class="mono" type="number" min="10" step="10" value="10000" />
+            </div>
+            <div class="field" style="justify-content:flex-end">
+              <button type="button" id="apply-template" class="btn btn-outline">Recalculate 4 options from base amount</button>
+            </div>
           </div>
-          <div class="field">
-            <label for="opt-4">Option 4</label>
-            <input id="opt-4" value="16 Jan 2027 · 1%" maxlength="80" autocomplete="off" />
+          <p class="helper" id="template-explainer" style="margin-top:0;margin-bottom:14px">
+            Example: On a 10,000 cUSDT invoice, the buyer sets aside 9,900 cUSDT (highest option) in the Match Vault. If Option 2 (3% discount = 9,700 cUSDT) matches, 9,700 goes to the supplier and 200 returns automatically to the buyer.
+          </p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="opt-1">Option 1 (earliest / priority 1)</label>
+              <input id="opt-1" value="17 Dec 2026 · 5% discount" maxlength="80" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="opt-2">Option 2 (priority 2)</label>
+              <input id="opt-2" value="24 Dec 2026 · 3% discount" maxlength="80" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="opt-3">Option 3 (priority 3)</label>
+              <input id="opt-3" value="31 Dec 2026 · 2% discount" maxlength="80" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="opt-4">Option 4 (priority 4)</label>
+              <input id="opt-4" value="16 Jan 2027 · 1% discount" maxlength="80" autocomplete="off" />
+            </div>
           </div>
         </div>
 
