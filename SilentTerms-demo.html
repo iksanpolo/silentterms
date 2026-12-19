@@ -10,6 +10,12 @@
 .story{background:#eef7f2;color:#173f36;padding:clamp(18px,4vw,42px);border-left:4px solid #148063;margin:1rem 0;border-radius:12px}
 .story h2{font-size:clamp(1.4rem,3vw,2.25rem);margin:.5rem 0}.story ol{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;margin:1rem 0;list-style:none}.story li{padding:.35rem .7rem;background:white;border-radius:6px}.story li.picked{background:#155540;color:white}.story [hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){.story .arrive{animation:story-in .5s ease-out}@keyframes story-in{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}}
+.story{border:1px solid #c4d6d0;background:#fafcf8;padding:clamp(15px,3vw,30px)}.story h2{line-height:1.15}.story p{max-width:72ch;min-height:3em}.theatre{background:#e1efeb;border-radius:12px;padding:8px 0 16px;overflow:hidden}.theatre svg{display:block;width:min(100%,770px);margin:auto}.places{display:grid;grid-template-columns:repeat(3,1fr);max-width:770px;margin:auto;text-align:center;font-weight:700}.places strong{display:block;font-weight:500;font-size:clamp(.75rem,2vw,.94rem)}.moving{display:none}.story .action-row{display:inline-flex;flex-wrap:wrap}.story button{min-height:44px}.manual summary{cursor:pointer;padding:18px 0;font-weight:700}.manual .sim-workspace{margin-top:12px}
+.theatre[data-beat="1"] .deposit,.theatre[data-beat="2"] .left-letter,.theatre[data-beat="3"] .right-letter,.theatre[data-beat="4"][data-match="true"] .payment,.theatre[data-beat="4"] .change{display:block;animation:journey 1.6s ease-in-out both;animation-play-state:var(--play)}
+.deposit,.right-letter{--from:210px;--to:18px}.left-letter{--from:-210px;--to:-18px}.payment{--from:0px;--to:-210px}.change{--from:0px;--to:210px}
+@keyframes journey{from{transform:translate(var(--from),0)}50%{translate:0 -18px}to{transform:translate(var(--to),0)}}
+@media(prefers-reduced-motion:reduce){.theatre .moving{animation-duration:0s!important;animation-play-state:running!important;transform:translateX(var(--to))}}
+@media(max-width:600px){.app-page-header{padding:20px 0}.story p{min-height:0}.story ol{display:grid;grid-template-columns:1fr 1fr}.story .action-row{display:flex;margin-bottom:8px}.story button{margin:2px}.places span{font-size:.84rem}}
 </style></head>
 <body>
   <header class="site-header">
@@ -39,9 +45,9 @@
 
   <section class="app-page-header">
     <div class="container">
-      <h1>Interactive Match Vault Simulator</h1>
+      <h1>Find a deal without showing your hand.</h1>
       <p>
-        What if a buyer and a supplier could find a deal without showing each other how far they would compromise? Pick a story and watch what happens. No wallet needed.
+        Choose a deal. Follow the money and the two sealed offer lists. No wallet needed.
       </p>
     </div>
   </section>
@@ -56,95 +62,39 @@
           <button type="button" class="role-tab scenario-tab" data-scenario="price-tiers" role="tab" aria-selected="false">2. Sealed Price Tiers ($50k)</button>
           <button type="button" class="role-tab scenario-tab" data-scenario="milestone" role="tab" aria-selected="false">3. Milestone Incentive ($20k)</button>
         </div>
-        <div class="action-row" style="margin-top:0">
-          <button type="button" id="preset-match" class="btn btn-primary btn-sm">Watch an agreement</button>
-          <button type="button" id="preset-nomatch" class="btn btn-outline btn-sm">Watch a disagreement</button>
-        </div>
+
       </div>
 
       <section class="story" aria-label="Guided example">
-        <small>Practice deal · No real funds move</small>
+        <small>Practice deal · Test tokens only</small>
         <div aria-live="polite"><h2 id="story-title">Four offers, two private lists</h2>
         <p id="story-line"></p></div>
-        <ol id="story-offers" aria-label="Public offers"></ol>
-        <button id="story-pause" class="btn btn-outline btn-sm" hidden>Pause story</button>
+        <div class="theatre" id="theatre" data-beat="0">
+<svg viewBox="0 0 640 172" aria-hidden="true" focusable="false">
+<defs><g id="envelope"><rect x="-18" y="-12" width="36" height="24" rx="3" fill="#fff8df" stroke="#443528" stroke-width="2"/><path d="m-17 -10 17 12 17 -12" stroke="#443528" fill="none"/><circle cy="2" r="4" fill="#dd603b"/></g><g id="coin"><ellipse rx="13" ry="8" fill="#ebad39" stroke="#74461a" stroke-width="2"/><path d="m-4 1 3 2 5 -5" stroke="#704212" stroke-width="2" fill="none"/></g></defs>
+<path d="M10 143 Q145 134 290 145 T630 143" fill="none" stroke="#8daaa2" stroke-width="2"/>
+<!-- Workshop with a striped awning and a parcel on the counter -->
+<g transform="translate(45 36)" stroke="#284c47" stroke-width="3" stroke-linejoin="round">
+<path d="M4 45h88v61H4z" fill="#f7d89e"/><path d="M-4 44 8 18h80l13 26z" fill="#f5ac71"/>
+<path d="m19 19-6 24m26-24-2 24m24-24 3 24m16-24 7 24" stroke="#fff5dc" stroke-width="9"/>
+<path d="M15 55h64v36H15z" fill="#365c55"/><path d="M11 88h73v9H11z" fill="#f9f1d7"/>
+<path d="m38 70 17-7 17 7v16H38z" fill="#dba46c"/><path d="m38 70 17 6 17-6m-17 6v10" fill="none"/></g>
+<!-- Vault door, dial and handle -->
+<g transform="translate(285 61)" stroke="#214541" stroke-width="3"><rect x="0" width="70" height="77" rx="9" fill="#69aaa2"/><rect x="7" y="8" width="56" height="60" rx="6" fill="#b5d9c7"/><circle cx="33" cy="38" r="14" fill="#edf3d8"/><path d="m33 38 7-8m15 0v17" stroke-linecap="round"/><path d="M9 78v5m50-5v5"/></g>
+<!-- Buyer warehouse with loading bay -->
+<g transform="translate(500 45)" stroke="#294459" stroke-width="3" stroke-linejoin="round"><path d="M0 45 50 13l51 32v52H0z" fill="#b7d3e3"/><path d="m-5 43 55-36 56 36" fill="none" stroke-width="7"/><path d="M14 59h43v38H14z" fill="#607f93"/><path d="M18 66h35m-35 8h35m-35 8h35" stroke="#bad4df"/><path d="M69 59h17v18H69z" fill="#fff3ce"/></g>
+<path d="M146 100h126m96 0h124" stroke="#71918a" stroke-width="2" stroke-dasharray="4 6"/>
+<g transform="translate(320 95)"><use href="#coin" class="deposit moving"/><use href="#envelope" class="left-letter moving"/><use href="#envelope" class="right-letter moving"/><use href="#coin" class="payment moving"/><use href="#coin" class="change moving"/></g></svg>
+<div class="places"><span>Supplier<strong id="left-msg"></strong></span><span>Match Vault<strong id="mid-msg"></strong></span><span>Buyer<strong id="right-msg"></strong></span></div></div><ol id="story-offers" aria-label="Public offers"></ol>
+                <div class="action-row" style="margin-top:0">
+          <button type="button" id="preset-match" class="btn btn-primary btn-sm">Watch an agreement</button>
+          <button type="button" id="preset-nomatch" class="btn btn-outline btn-sm">Watch a disagreement</button>
+        </div><button id="story-pause" class="btn btn-outline btn-sm" hidden>Pause story</button>
         <button id="story-next" class="btn btn-outline btn-sm" hidden>Next step</button>
       </section>
 
-      <!-- ANIMATED MATCH VAULT CHAMBER -->
-      <section id="chamber" class="vault-chamber-card" aria-label="Animated SilentTerms Match Vault chamber">
-        <div class="chamber-top">
-          <div>
-            <strong style="font-size:1.02rem;color:#ffffff">SilentTerms Match Vault Motion Stage</strong>
-            <div id="chamber-subtitle" style="font-size:0.84rem;color:#b6c6de">Sample invoice: $10,000 USD · Vault cap held: 9,900 test cUSDT · Local simulation</div>
-          </div>
-          <span id="chamber-pill" class="chamber-status-pill">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span id="chamber-phase-text">Vault funded · Awaiting encrypted choices</span>
-          </span>
-        </div>
-
-        <svg class="chamber-svg" viewBox="0 0 900 210" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated diagram of Supplier, Zama FHE Match Vault Core, and Buyer">
-          <defs>
-            <linearGradient id="beamEmerald" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#12b886" stop-opacity="0.25"/>
-              <stop offset="50%" stop-color="#12b886" stop-opacity="1"/>
-              <stop offset="100%" stop-color="#8ce9c9" stop-opacity="0.9"/>
-            </linearGradient>
-            <linearGradient id="beamAmber" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#e9c46a" stop-opacity="0.9"/>
-              <stop offset="100%" stop-color="#12b886" stop-opacity="0.35"/>
-            </linearGradient>
-          </defs>
-
-          <!-- Background subtle guide rails -->
-          <path id="path-sup-in" d="M 205 78 C 280 78, 315 95, 372 100" stroke="#233c66" stroke-width="2" fill="none"/>
-          <path id="path-buy-in" d="M 695 78 C 620 78, 585 95, 528 100" stroke="#233c66" stroke-width="2" fill="none"/>
-          <path id="path-sup-out" d="M 372 118 C 315 124, 280 144, 205 144" stroke="url(#beamEmerald)" stroke-width="2.5" fill="none" class="settlement-beam"/>
-          <path id="path-buy-out" d="M 528 118 C 585 124, 620 144, 695 144" stroke="url(#beamAmber)" stroke-width="2.5" fill="none" class="settlement-beam"/>
-
-          <!-- Animated incoming ciphertext packets -->
-          <circle r="6" fill="#12b886" class="packet-dot packet-supplier">
-            <animateMotion dur="2.1s" repeatCount="indefinite" path="M 205 78 C 280 78, 315 95, 372 100"/>
-          </circle>
-          <circle r="6" fill="#63b3ed" class="packet-dot packet-buyer">
-            <animateMotion dur="2.1s" repeatCount="indefinite" path="M 695 78 C 620 78, 585 95, 528 100"/>
-          </circle>
-
-          <!-- Supplier Node (Left) -->
-          <rect x="20" y="42" width="185" height="126" rx="16" fill="#0f1e38" stroke="#2d4c7c" stroke-width="1.4"/>
-          <text x="40" y="72" fill="#8ce9c9" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">SUPPLIER</text>
-          <text x="40" y="96" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" id="node-sup-state">Ready to choose</text>
-          <text x="40" y="118" fill="#b6c6de" font-family="IBM Plex Mono, monospace" font-size="11" id="node-sup-sub">Encrypted mask: pending</text>
-          <text x="40" y="148" fill="#8ce9c9" font-family="IBM Plex Mono, monospace" font-size="11" id="node-sup-payout">Payout: —</text>
-
-          <!-- Central Zama FHE Match Vault Core -->
-          <g class="chamber-core-glow">
-            <circle cx="450" cy="105" r="74" fill="rgba(18, 184, 134, 0.08)"/>
-          </g>
-          <circle cx="450" cy="105" r="68" stroke="#12b886" stroke-opacity="0.38" stroke-width="1.4" stroke-dasharray="10 8" class="chamber-ring-outer"/>
-          <circle cx="450" cy="105" r="54" stroke="#8ce9c9" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="5 6" class="chamber-ring-inner"/>
-          <circle cx="450" cy="105" r="44" fill="#0d8a6a" stroke="#8ce9c9" stroke-width="1.6"/>
-          <text x="450" y="100" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="800">MATCH</text>
-          <text x="450" y="117" text-anchor="middle" fill="#e3f7f0" font-family="IBM Plex Mono, monospace" font-size="10.5" id="core-label">FHE VAULT</text>
-
-          <!-- Labels on rails -->
-          <text x="286" y="68" text-anchor="middle" fill="#9fb3cf" font-family="IBM Plex Mono, monospace" font-size="10">euint8 ciphertext</text>
-          <text x="614" y="68" text-anchor="middle" fill="#9fb3cf" font-family="IBM Plex Mono, monospace" font-size="10">euint8 ciphertext</text>
-          <text x="286" y="164" text-anchor="middle" fill="#8ce9c9" font-family="IBM Plex Mono, monospace" font-size="10">ERC-7984 payout</text>
-          <text x="614" y="164" text-anchor="middle" fill="#f3d18d" font-family="IBM Plex Mono, monospace" font-size="10">ERC-7984 return</text>
-
-          <!-- Buyer Node (Right) -->
-          <rect x="695" y="42" width="185" height="126" rx="16" fill="#0f1e38" stroke="#2d4c7c" stroke-width="1.4"/>
-          <text x="715" y="72" fill="#90cdf4" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">BUYER</text>
-          <text x="715" y="96" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" id="node-buy-state">9,900 cUSDT held</text>
-          <text x="715" y="118" fill="#b6c6de" font-family="IBM Plex Mono, monospace" font-size="11" id="node-buy-sub">Encrypted mask: pending</text>
-          <text x="715" y="148" fill="#f3d18d" font-family="IBM Plex Mono, monospace" font-size="11" id="node-buy-refund">Return: —</text>
-        </svg>
-      </section>
-
       <!-- SIMULATOR WORKSPACE + X-RAY -->
-      <div class="sim-workspace">
+      <details class="manual"><summary>Try your own choices and inspect the public record</summary><div class="sim-workspace">
         <section class="surface-card" aria-label="Role controls">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
             <h2 style="margin:0;font-size:1.3rem">Switch Role &amp; Submit Encrypted Choices</h2>
@@ -265,7 +215,7 @@
             <a class="btn btn-ghost-dark btn-sm" href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Inspect Live Vault</a>
           </div>
         </aside>
-      </div>
+      </div></details>
     </div>
   </main>
 
@@ -342,17 +292,6 @@ function flashRow(id) {
 }
 
 function updateMotionStage() {
-  if (!chamber || !chamber.classList) return;
-  chamber.classList.toggle('supplier-sent', state.supplier !== null);
-  chamber.classList.toggle('buyer-sent', state.buyer !== null);
-  chamber.classList.toggle('state-evaluating', (state.supplier !== null) !== (state.buyer !== null) && !state.expired);
-  chamber.classList.toggle('state-settled', state.finalized);
-
-  if (nodeSupState) nodeSupState.textContent = state.supplier !== null ? 'Sealed bitmask sent' : 'Ready to choose';
-  if (nodeSupSub) nodeSupSub.textContent = state.supplier !== null ? 'Handle: 0x7a3f…c91e' : 'Encrypted mask: pending';
-  if (nodeBuyState) nodeBuyState.textContent = state.buyer !== null ? 'Sealed bitmask sent' : `${vaultCap.toLocaleString()} cUSDT held`;
-  if (nodeBuySub) nodeBuySub.textContent = state.buyer !== null ? 'Handle: 0x4b91…88f0' : 'Encrypted mask: pending';
-
   if (state.finalized) {
     const isMatch = state.match >= 0;
     const paid = isMatch ? payouts[state.match] : 0;
@@ -361,7 +300,7 @@ function updateMotionStage() {
     if (coreLabel) coreLabel.textContent = isMatch ? 'SETTLED' : 'RETURNED';
     if (nodeSupPayout) nodeSupPayout.textContent = role.value === 'observer' ? 'Payout: [encrypted]' : `Payout: ${paid.toLocaleString()} cUSDT`;
     if (nodeBuyRefund) nodeBuyRefund.textContent = role.value === 'observer' ? 'Return: [encrypted]' : `Return: ${ret.toLocaleString()} cUSDT`;
-    if (role.value === 'observer') { chamberPhaseText.textContent = 'Settlement complete · Outcome encrypted'; coreLabel.textContent = 'FINALIZED'; }
+    if (chamberPhaseText && role.value === 'observer') { chamberPhaseText.textContent = 'Settlement complete · Outcome encrypted'; coreLabel.textContent = 'FINALIZED'; }
     if (xrayPhase) xrayPhase.textContent = 'FINALIZED';
     if (xrayVault) xrayVault.textContent = 'Match Vault cleared atomically (0 reverts)';
     if (xraySup) xraySup.textContent = '0x7a3f92d1…c91e (euint8 · private)';
@@ -545,8 +484,15 @@ if (typeof document.querySelectorAll === 'function') {
     const scene = scenes[Object.keys(SCENARIOS).find(k => SCENARIOS[k] === activeScenario)];
     title.textContent = ['Four offers, two private lists', '1. The buyer sets money aside', '2. The supplier seals its choices', '3. The buyer seals its choices', '4. The vault settles the deal'][step];
     const amount = agreement ? payouts[1] : 0;
+    const stage = document.querySelector('#theatre');
+    stage.dataset.beat = String(step);
+    stage.dataset.match = String(agreement);
+    stage.style.setProperty('--play', paused ? 'paused' : 'running');
+    document.querySelector('#left-msg').textContent = ['Makes the offer','Waiting','List sealed','List sealed',amount.toLocaleString()+' received'][step];
+    document.querySelector('#mid-msg').textContent = ['Holds the funds',vaultCap.toLocaleString()+' locked','1 list inside','Comparing lists',agreement?'Offer 2 agreed':'No shared offer'][step];
+    document.querySelector('#right-msg').textContent = ['Funds the deal','Funds sent','Choosing','List sealed',(vaultCap-amount).toLocaleString()+' returned'][step];
     line.textContent = [
-      scene.join(' ') + ' Choose a story above to begin.',
+      scene.join(' ') + ' Watch either outcome below.',
       'The buyer puts ' + vaultCap.toLocaleString() + ' test cUSDT in the vault, enough for any offer below.',
       scene[0] + ' In this example it accepts ' + (agreement ? 'offers 2 and 3.' : 'only offer 2.') + ' Its bargaining limits stay private.',
       scene[1] + ' Its example list contains ' + (agreement ? 'offers 1 and 2.' : 'only offer 3.') + ' The vault compares both lists while they are encrypted.',
