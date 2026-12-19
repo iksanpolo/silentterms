@@ -70,6 +70,8 @@ const btnVerifyFunded = document.querySelector<HTMLButtonElement>('#btn-verify-f
 const btnRefundExpired = document.querySelector<HTMLButtonElement>('#btn-refund-expired')!;
 const loadMatchedVaultBtn = document.querySelector<HTMLButtonElement>('#load-matched-vault');
 const loadNoMatchVaultBtn = document.querySelector<HTMLButtonElement>('#load-nomatch-vault');
+const exportReceiptBtn = document.querySelector<HTMLButtonElement>('#export-receipt');
+const receiptStatus = document.querySelector<HTMLOutputElement>('#receipt-status');
 const btnRetrySettlement = document.querySelector<HTMLButtonElement>('#btn-retry-settlement')!;
 const connectWalletBtn = document.querySelector<HTMLButtonElement>('#connect-wallet')!;
 const faucetBtn = document.querySelector<HTMLButtonElement>('#faucet-btn')!;
@@ -98,6 +100,47 @@ let verifiedInviteUrl: string | undefined;
 let generation = 0;
 let lastInvoice: Awaited<ReturnType<typeof state>> | undefined;
 let connectedAccount: Address | undefined;
+
+interface DecryptedReceiptData {
+  contractAddress: Address;
+  verifierWallet: Address;
+  verifierRole: 'Buyer' | 'Supplier' | 'Auditor';
+  outcomeOption?: number;
+  outcomeLabel?: string;
+  dueCUSDT?: string;
+  settledToSupplierCUSDT?: string;
+  returnedToBuyerCUSDT?: string;
+  checkedLockedVaultBalanceCUSDT?: string;
+}
+
+let lastReceipt: DecryptedReceiptData | undefined;
+
+function detectRole(account: Address, invoice: Awaited<ReturnType<typeof state>>): 'Buyer' | 'Supplier' | 'Auditor' {
+  const lower = account.toLowerCase();
+  if (lower === invoice.buyer.toLowerCase()) return 'Buyer';
+  if (lower === invoice.supplier.toLowerCase()) return 'Supplier';
+  return 'Auditor';
+}
+
+function recordReceipt(
+  address: Address,
+  account: Address,
+  invoice: Awaited<ReturnType<typeof state>>,
+  patch: Partial<Omit<DecryptedReceiptData, 'contractAddress' | 'verifierWallet' | 'verifierRole'>>,
+) {
+  const sameContext = lastReceipt
+    && lastReceipt.contractAddress.toLowerCase() === address.toLowerCase()
+    && lastReceipt.verifierWallet.toLowerCase() === account.toLowerCase();
+  lastReceipt = {
+    ...(sameContext ? lastReceipt : {}),
+    contractAddress: address,
+    verifierWallet: account,
+    verifierRole: detectRole(account, invoice),
+    ...patch,
+  };
+  if (exportReceiptBtn) exportReceiptBtn.hidden = false;
+  if (receiptStatus) receiptStatus.textContent = 'Decrypted data ready — you can export a Compliance Receipt (JSON) for audit records.';
+}
 
 if (parsedInvite.instance) {
   addressInput.value = parsedInvite.instance;
@@ -180,6 +223,9 @@ function renderMalformedInvite() {
 
 function clearPrivateOutput() {
   generation += 1;
+  lastReceipt = undefined;
+  if (exportReceiptBtn) exportReceiptBtn.hidden = true;
+  if (receiptStatus) receiptStatus.textContent = '';
   actionStatus.textContent = '';
   settlementStatus.textContent = '';
   confirmTerms.checked = false;
@@ -543,6 +589,7 @@ async function run(action: string | undefined) {
       settlementStatus.textContent = locked >= cap
         ? `Balance checked privately: ${formatCUSDT(locked)} cUSDT currently held in the Match Vault (meets vault cap of ${formatCUSDT(cap)} cUSDT).`
         : `Balance checked privately: ${formatCUSDT(locked)} cUSDT currently held in the Match Vault (below vault cap of ${formatCUSDT(cap)} cUSDT). A match may still pay 0 unless buyer tops up before finalization.`;
+      recordReceipt(address, account, invoice, { checkedLockedVaultBalanceCUSDT: formatCUSDT(locked) });
     }
     return;
   }
@@ -587,6 +634,11 @@ async function run(action: string | undefined) {
       } else {
         settlementStatus.textContent = `Unpaid (buyer had insufficient balance): due ${formatCUSDT(due)} cUSDT, settled ${formatCUSDT(settled)} cUSDT. Top up buyer cUSDT and retry.\n${balText}`;
       }
+      recordReceipt(address, account, invoice, {
+        dueCUSDT: formatCUSDT(due),
+        settledToSupplierCUSDT: formatCUSDT(settled),
+        ...(invoice.isEscrow ? { returnedToBuyerCUSDT: formatCUSDT(refunded) } : {}),
+      });
     }
     return;
   }
@@ -609,6 +661,10 @@ async function run(action: string | undefined) {
         ? `Option ${result} (${activeInviteTerms.options[result - 1]})`
         : String(result);
       actionStatus.textContent = result === 0 ? 'No agreement.' : 'Earliest mutual option: ' + label;
+      recordReceipt(address, account, invoice, {
+        outcomeOption: result,
+        outcomeLabel: result === 0 ? 'No agreement' : label,
+      });
     }
     return;
   }
@@ -683,6 +739,57 @@ loadMatchedVaultBtn?.addEventListener('click', () => {
 loadNoMatchVaultBtn?.addEventListener('click', () => {
   addressInput.value = '0x646b86a0dd6008abf9d12317d9767cc58f778009';
   void triggerAction('read');
+});
+
+exportReceiptBtn?.addEventListener('click', () => {
+  if (!lastReceipt || !lastInvoice) return;
+  const payload = {
+    schema: 'silentterms.compliance-receipt.v1',
+    generatedAt: new Date().toISOString(),
+    network: { name: 'BNB Smart Chain Testnet', chainId: chain.id },
+    contract: {
+      address: lastReceipt.contractAddress,
+      mode: lastInvoice.isEscrow
+        ? 'Match Vault (cUSDT)'
+        : lastInvoice.token !== zeroAddress
+          ? 'Direct cUSDT Settlement'
+          : 'Matching Only',
+      token: lastInvoice.token === zeroAddress ? null : lastInvoice.token,
+      termsCommitment: lastInvoice.termsCommitment,
+      deadline: new Date(Number(lastInvoice.deadline) * 1000).toISOString(),
+      buyer: lastInvoice.buyer,
+      supplier: lastInvoice.supplier,
+      auditor: lastInvoice.auditor === zeroAddress ? null : lastInvoice.auditor,
+      vaultCapCUSDT: lastInvoice.escrowCap !== undefined ? formatCUSDT(lastInvoice.escrowCap) : null,
+      onChainPayoutsCUSDT: lastInvoice.netPayouts ? lastInvoice.netPayouts.map(v => formatCUSDT(v)) : null,
+    },
+    verifiedInviteTerms: verifiedInviteUrl && activeInviteTerms ? activeInviteTerms : null,
+    verifier: {
+      wallet: lastReceipt.verifierWallet,
+      role: lastReceipt.verifierRole,
+    },
+    decrypted: {
+      outcomeOption: lastReceipt.outcomeOption ?? null,
+      outcomeLabel: lastReceipt.outcomeLabel ?? null,
+      dueCUSDT: lastReceipt.dueCUSDT ?? null,
+      settledToSupplierCUSDT: lastReceipt.settledToSupplierCUSDT ?? null,
+      returnedToBuyerCUSDT: lastReceipt.returnedToBuyerCUSDT ?? null,
+      checkedLockedVaultBalanceCUSDT: lastReceipt.checkedLockedVaultBalanceCUSDT ?? null,
+    },
+    note: 'Client-side EIP-712 decrypted compliance record generated from BNB Smart Chain Testnet (Chain ID 97). Contains no private keys or unshared counterparty choices.',
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const shortAddr = lastReceipt.contractAddress.slice(0, 10).toLowerCase();
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  link.href = url;
+  link.download = `silentterms-receipt-${shortAddr}-${dateStamp}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  if (receiptStatus) receiptStatus.textContent = `Downloaded ${link.download}`;
 });
 
 if (parsedInvite.malformedTerms) {

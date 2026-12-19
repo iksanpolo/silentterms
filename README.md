@@ -64,8 +64,25 @@ npm run dev:testnet
 - `/setup-testnet.html` — Auto-calculating Base Deal Amount setup, test cUSDT faucet, Match Vault deployment, and verifiable invite link generator.
 - `/testnet.html` — Live Deal Room with quick-load testnet vaults, private proof-of-funds decryption, Zama FHE submission, and outcome decryption.
 
-## Privacy Model & Honest Trade-offs
+## Security & Threat Model
 
-- **Max-3-option rule**: Each party may select at most 3 of 4 options (4-option bitmask `0b1111` is silently zeroed on-chain without reverting). Across all 256 input pairs, at least two valid counterparty subsets remain consistent with any outcome.
-- **Public metadata vs. encrypted values**: Contract address, parties, optional auditor, four candidate payout tiers, vault cap, deadline, and funded/finalized flags are public; individual preferences, match result, and actual settled amounts remain encrypted under Zama FHE.
-- **Testnet prototype**: Uses ERC-7984-style test tokens on BNB Smart Chain Testnet (Chain ID 97) only. Not audited for mainnet production funds.
+SilentTerms is engineered around the Zama fhEVM security model and explicitly documents both its cryptographic guarantees and its testnet trade-offs:
+
+| Security Control | Implementation in SilentTerms | What It Prevents |
+|---|---|---|
+| **Side-Channel Parity (Branchless Execution)** | Match and no-match run the exact same FHE logic and execute both `confidentialTransferFrom` calls (supplier payout + buyer return). | Prevents observers on BscScan from distinguishing an agreement from a disagreement via gas usage, calldata length, or event logs (`87/87` identical `topic0`, `356`-byte calldata, `0-gas delta` on tested BNB Testnet pair). |
+| **Anti-Probing (Max-3 Bitmask Rule)** | `FHE.ne(mask, uint8(15))` silently zeroes a 4-of-4 bitmask (`0b1111`) inside FHE without reverting. | Stops a counterparty from selecting all 4 options to probe the other side's earliest acceptable discount. Across all 256 input pairs, at least two valid peer subsets remain consistent with any outcome. |
+| **Strict FHE ACL & Reentrancy Guards** | `nonReentrant` on `fundEscrow()`, `submit()`, and `refundExpired()`; `FHE.fromExternal(input, proof)` requires non-empty input proofs; `FHE.allowThis` / `FHE.allow` strictly limited to `buyer`, `supplier`, and optional read-only `auditor`. | Prevents reentrancy, forged ciphertexts, and unauthorized handle decryption (`NotEntitledError` for outside observers). |
+| **Invite Link Integrity (`termsCommitment`)** | Off-chain invoice reference, 4 options, parties, optional auditor, and deadline are hashed into an on-chain `bytes32` commitment verified client-side before signing. | Blocks tampered or spoofed invite links from tricking a counterparty into signing mismatched terms. |
+| **Underfunded ERC-7984 Vault Trade-Off** | Because ERC-7984 transfers return encrypted `0` instead of reverting when balance is insufficient (to avoid leaking balances), a buyer with insufficient `cUSDT` could still set `escrowFunded = true`. On finalization, `canPay = FHE.ge(lockedFunds, due)` prevents overdraft (`toSupplier = 0`), but `finalized` becomes `true`. | **Mitigation:** The Deal Room includes **Check Locked Balance Privately (Decrypt)** so the supplier or auditor can verify `fundedAmount >= escrowCap` via EIP-712 *before* submitting choices. |
+| **Public Metadata vs. Encrypted State** | Wallet addresses, 4 candidate payout tiers, vault cap, deadline, and funded/finalized flags are public; individual option subsets, match outcome, and actual transfer amounts stay FHE-encrypted. | Avoids overclaiming privacy while protecting commercially sensitive negotiation limits and settled amounts. |
+| **Testnet Token & Mainnet Path** | `ConfidentialUSDT.sol` is an ERC-7984-style BNB Testnet (Chain ID 97) test token with an open faucet (`25,000` test cUSDT) and wrapping `euint64` arithmetic. | Clearly scoped to testnet demonstrations; mainnet production would adopt audited OpenZeppelin Confidential Contracts and formal security review. |
+
+*(Technical note: The product brand is **SilentTerms Match Vault**. The already-deployed BNB Testnet v2.0 contract file retains the technical name `SilentTermsEscrow.sol` so existing on-chain parity receipts remain reproducible without redeploying.)*
+
+## About & Builder
+
+- **Builder:** **Ikhsan Nur Akbar**
+- **Track:** BNB Chain Privacy Hackathon — Zama Track (*Confidential Onchain Finance*)
+- **Repository:** [github.com/iksanpolo/silentterms](https://github.com/iksanpolo/silentterms)
+- **Live Demo:** [iksanpolo.github.io/silentterms](https://iksanpolo.github.io/silentterms/)

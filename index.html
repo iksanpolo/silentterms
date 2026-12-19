@@ -512,8 +512,58 @@
       </div>
     </section>
 
+    <!-- 9B. SECURITY MODEL & ABOUT US -->
+    <section id="about" class="section section-muted">
+      <div class="container">
+        <div class="section-header">
+          <h2>Security model &amp; about the builder.</h2>
+          <p>Transparent threat modeling built around Zama FHE best practices—clearly stating both our on-chain protections and our testnet boundaries.</p>
+        </div>
+
+        <div class="proof-grid">
+          <div class="surface-card">
+            <h3 style="margin-top:0">FHE Security &amp; Threat Model</h3>
+            <ul class="benefit-list" style="margin-top:12px">
+              <li>
+                <span class="benefit-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                </span>
+                <div>
+                  <h3>Side-channel parity &amp; anti-probing</h3>
+                  <p>Match and no-match execute the same branchless FHE transfers (<code>87/87</code> identical <code>topic0</code>, <code>0-gas delta</code>). A 4-of-4 bitmask is silently zeroed on-chain so neither side can probe the other's limit.</p>
+                </div>
+              </li>
+              <li>
+                <span class="benefit-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <div>
+                  <h3>Strict FHE ACL &amp; underfunded ERC-7984 mitigation</h3>
+                  <p>Decryption handles are scoped strictly to Buyer, Supplier, and optional read-only Auditor. Because ERC-7984 avoids balance-leaking reverts, the Deal Room lets authorized wallets privately decrypt locked vault funds before submitting.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="surface-card">
+            <h3 style="margin-top:0">About Us</h3>
+            <p style="margin-top:10px;color:#334e68;line-height:1.6">
+              <strong>SilentTerms</strong> is designed and built by <strong>Ikhsan Nur Akbar</strong> for the <strong>BNB Chain Privacy Hackathon — Zama Track</strong> (<em>Confidential Onchain Finance</em>).
+            </p>
+            <p style="color:#334e68;line-height:1.6">
+              The project focuses on a practical B2B finance problem where privacy is not an add-on: suppliers and buyers cannot negotiate early-payment discounts, wholesale tiers, or milestone payouts on a public ledger without exposing cash-flow urgency and pricing floors.
+            </p>
+            <div class="action-row" style="margin-top:16px">
+              <a class="btn btn-outline btn-sm" href="https://github.com/iksanpolo/silentterms#security--threat-model" target="_blank" rel="noopener">Read Full Threat Model</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/iksanpolo/silentterms/blob/main/docs/BNB-Testnet-Verification.md" target="_blank" rel="noopener">Testnet Verification Report</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 10. CLOSING CTA -->
-    <section class="section" style="padding-top:0">
+    <section class="section" style="padding-top:40px">
       <div class="container">
         <div class="cta-band">
           <div>
@@ -531,8 +581,9 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span><strong>SilentTerms</strong> — Confidential B2B Match Vault built on BNB Chain &amp; Zama FHE (Testnet Prototype)</span>
+      <span><strong>SilentTerms</strong> — Built by Ikhsan Nur Akbar on BNB Chain &amp; Zama FHE (Testnet Prototype)</span>
       <div class="footer-links">
+        <a href="#about">Security &amp; About</a>
         <a href="./SilentTerms-demo.html">Simulator</a>
         <a href="./setup-testnet.html">Create Match Vault</a>
         <a href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Live Testnet Instance</a>

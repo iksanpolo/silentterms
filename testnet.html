@@ -101,8 +101,10 @@
         <div class="action-row">
           <button type="button" data-action="submit" class="btn btn-primary">Encrypt &amp; submit</button>
           <button type="button" data-action="decrypt" class="btn btn-outline">Decrypt outcome</button>
+          <button type="button" id="export-receipt" class="btn btn-dark" hidden>Export Compliance Receipt (JSON)</button>
         </div>
         <output id="action-status" aria-live="polite" style="display:block;margin-top:12px"></output>
+        <output id="receipt-status" aria-live="polite" style="display:block;margin-top:6px"></output>
       </section>
 
       <section id="settlement-panel" class="surface-card" style="margin-bottom:24px" hidden aria-label="cUSDT ERC-7984 Match Vault and settlement">
