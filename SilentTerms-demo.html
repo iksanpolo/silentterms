@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive Match Vault Simulator — SilentTerms</title>
+  <meta name="description" content="Try both sides of an encrypted early-payment invoice deal with animated Zama FHE Match Vault visualization and simulated BscScan X-Ray." />
+<style>.story{color:#173f36;background:#fafcf8;border:1px solid #c4d6d0;border-left:4px solid #148063;border-radius:12px;margin:1rem 0;padding:clamp(16px,3vw,30px)}.story-top{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;display:flex}.story h2{margin:.35rem 0 .45rem;font-size:clamp(1.35rem,2.8vw,2.1rem);line-height:1.18}.story-context{color:#355952;max-width:78ch;margin:0 0 14px;font-size:.95rem}.story-legend{color:#21463e;background:#fff;border:1px solid #d5e4df;border-radius:10px;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:14px;padding:10px 14px;font-size:.86rem;display:flex}.legend-item{align-items:center;gap:8px;display:inline-flex}.legend-item svg{flex-shrink:0}.legend-item strong{color:#11362e;font-weight:700}.story-steps{grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;display:grid}.step-pill{appearance:none;color:#355952;font:inherit;text-align:left;cursor:pointer;background:#fff;border:1px solid #c9dcd6;border-radius:8px;min-height:40px;padding:8px 10px;font-size:.82rem;font-weight:600;transition:background .15s,border-color .15s,color .15s}.step-pill:hover{color:#11362e;border-color:#148063}.step-pill.done{color:#145845;background:#eef7f2;border-color:#8fc5b3}.step-pill.active{color:#fff;background:#155540;border-color:#155540}.step-pill span{opacity:.85;font-size:.72rem;font-weight:500;display:block}.theatre{background:#e1efeb;border:1px solid #c9ded8;border-radius:12px;padding:12px 12px 16px;overflow:hidden}.stage-callout{color:#144639;text-align:center;background:#fff;border:1px solid #c5dcd5;border-radius:999px;justify-content:center;align-items:center;gap:8px;max-width:680px;margin:0 auto 8px;padding:6px 14px;font-size:.86rem;font-weight:600;display:flex}.theatre svg{width:min(100%,770px);margin:auto;display:block}.places{text-align:center;grid-template-columns:repeat(3,1fr);gap:8px;max-width:770px;margin:4px auto 0;font-weight:700;display:grid}.places strong{color:#274f47;margin-top:2px;font-size:clamp(.76rem,1.9vw,.92rem);font-weight:500;display:block}.moving{display:none}.explain-box{background:#fff;border:1px solid #d2e3dd;border-radius:10px;margin:14px 0;padding:14px 16px}.explain-grid{grid-template-columns:1.25fr 1fr;align-items:start;gap:14px;display:grid}.explain-label{text-transform:uppercase;letter-spacing:.05em;color:#147a5e;margin-bottom:4px;font-size:.72rem;font-weight:700;display:inline-block}.explain-box p{color:#1c3d36;max-width:none;min-height:0;margin:0;font-size:.94rem;line-height:1.5}.explain-why{background:#f3faf6;border-left:3px solid #148063;border-radius:0 8px 8px 0;padding:10px 12px}.math-strip{border-top:1px dashed #c8ddd6;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;padding-top:12px;display:grid}.math-card{background:#f7fbf9;border:1px solid #d7e6e1;border-radius:8px;padding:9px 11px}.math-card span{color:#456860;margin-bottom:2px;font-size:.74rem;display:block}.math-card strong{color:#11362e;font-size:.98rem;display:block}.math-card.highlight{background:#e7f6ef;border-color:#7ec2ab}.offers-head{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin:14px 0 8px;display:flex}.offers-head strong{color:#173f36;font-size:.86rem}.offers-head small{color:#4a6b63;font-size:.78rem}.story ol{grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px;padding:0;list-style:none;display:grid}.story li{color:#1d423a;background:#fff;border:1px solid #d4e3de;border-radius:8px;padding:10px 11px;font-size:.82rem;line-height:1.35;transition:border-color .15s,background .15s}.story li .offer-top{color:#11362e;margin-bottom:3px;font-weight:700;display:block}.story li .offer-split{color:#3d625a;font-size:.77rem;display:block}.story li .offer-tags{flex-wrap:wrap;gap:4px;margin-top:6px;display:flex}.offer-tag{color:#1d4d42;background:#e6f0ec;border-radius:999px;padding:2px 6px;font-size:.68rem;font-weight:700;display:inline-block}.offer-tag.sup{color:#7a4b10;background:#fff1dc}.offer-tag.buy{color:#1d4a6e;background:#e1eef8}.offer-tag.win{color:#155540;background:#fff}.story li.picked{color:#fff;background:#155540;border-color:#155540}.story li.picked .offer-top,.story li.picked .offer-split{color:#fff}.story li.picked .offer-split{opacity:.9}.story [hidden]{display:none}.story-controls{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;display:flex}.story .action-row{flex-wrap:wrap;gap:8px;display:inline-flex}.story button{min-height:42px}.manual summary{cursor:pointer;padding:18px 0;font-weight:700}.manual .sim-workspace{margin-top:12px}@media (prefers-reduced-motion:no-preference){.story .arrive{animation:.45s ease-out story-in}@keyframes story-in{0%{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}}.theatre[data-beat="1"] .deposit,.theatre[data-beat="2"] .left-letter,.theatre[data-beat="3"] .right-letter,.theatre[data-beat="4"][data-match=true] .payment,.theatre[data-beat="4"] .change{animation:1.6s ease-in-out both journey;animation-play-state:var(--play);display:block}.deposit,.right-letter{--from:210px;--to:18px}.left-letter{--from:-210px;--to:-18px}.payment{--from:0px;--to:-210px}.change{--from:0px;--to:210px}@keyframes journey{0%{transform:translate(var(--from),0)}50%{translate:0 -18px}to{transform:translate(var(--to),0)}}@media (prefers-reduced-motion:reduce){.theatre .moving{transform:translateX(var(--to));animation-duration:0s!important;animation-play-state:running!important}}@media (width<=760px){.explain-grid,.math-strip{grid-template-columns:1fr}.story ol,.story-steps{grid-template-columns:1fr 1fr}}@media (width<=600px){.app-page-header{padding:20px 0}.story .action-row{width:100%;display:flex}.places span{font-size:.82rem}}</style>  <link rel="stylesheet" crossorigin href="./assets/styles-CXqMjVtm.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-mark" href="./index.html" aria-label="SilentTerms home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span>SilentTerms</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./index.html">Home</a>
+        <a href="./SilentTerms-demo.html" class="active">Simulator</a>
+        <a href="./setup-testnet.html">Create Match Vault</a>
+        <a href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Live Testnet Vault</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" href="./setup-testnet.html">Deploy on BNB Testnet</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="app-page-header">
+    <div class="container">
+      <h1>Find a deal without showing your hand.</h1>
+      <p>
+        Choose a deal. Follow the money and the two sealed offer lists. No wallet needed.
+      </p>
+    </div>
+  </section>
+
+  <main class="section" style="padding-top:32px;padding-bottom:64px">
+    <div class="container">
+
+      <!-- SCENARIO SWITCHER (3 REAL-WORLD B2B PATTERNS) -->
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div class="role-tabs" style="margin-bottom:0" role="tablist" aria-label="Choose B2B deal pattern">
+          <button type="button" class="role-tab scenario-tab active" data-scenario="discount" role="tab" aria-selected="true">1. Early-Payment Discount ($10k)</button>
+          <button type="button" class="role-tab scenario-tab" data-scenario="price-tiers" role="tab" aria-selected="false">2. Sealed Price Tiers ($50k)</button>
+          <button type="button" class="role-tab scenario-tab" data-scenario="milestone" role="tab" aria-selected="false">3. Milestone Incentive ($20k)</button>
+        </div>
+
+      </div>
+
+      <section class="story" aria-label="Guided example">
+        <div class="story-top">
+          <small>Practice deal · Test tokens only · Local browser simulation</small>
+        </div>
+        <div aria-live="polite">
+          <h2 id="story-title">How SilentTerms works in 4 simple steps</h2>
+          <p class="story-context" id="story-context"></p>
+        </div>
+
+        <div class="story-legend" aria-label="Animation symbol guide">
+          <span class="legend-item">
+            <svg width="28" height="20" viewBox="-16 -11 32 22" aria-hidden="true">
+              <ellipse rx="13" ry="8" fill="#ebad39" stroke="#74461a" stroke-width="2"/>
+              <path d="m-4 1 3 2 5 -5" stroke="#704212" stroke-width="2" fill="none"/>
+            </svg>
+            <span><strong>Gold coin</strong> = Funds moving (deposit, payout, or returned change)</span>
+          </span>
+          <span class="legend-item">
+            <svg width="32" height="22" viewBox="-20 -14 40 28" aria-hidden="true">
+              <rect x="-18" y="-12" width="36" height="24" rx="3" fill="#fff8df" stroke="#443528" stroke-width="2"/>
+              <path d="m-17 -10 17 12 17 -12" stroke="#443528" fill="none"/>
+              <circle cy="2" r="4" fill="#dd603b"/>
+            </svg>
+            <span><strong>Sealed envelope</strong> = Private offer list (encrypted so neither side sees the other's limit)</span>
+          </span>
+        </div>
+
+        <div class="story-steps" role="group" aria-label="Story steps">
+          <button type="button" class="step-pill" data-step="1">1. Lock Cap<span>Buyer reserves max funds</span></button>
+          <button type="button" class="step-pill" data-step="2">2. Supplier Seals<span>Sends private list</span></button>
+          <button type="button" class="step-pill" data-step="3">3. Buyer Seals<span>Sends private list</span></button>
+          <button type="button" class="step-pill" data-step="4">4. Auto-Settle<span>Vault splits or returns</span></button>
+        </div>
+
+        <div class="theatre" id="theatre" data-beat="0">
+          <div class="stage-callout" id="stage-callout">Pick "Watch an agreement" or "Watch a disagreement" below to start the animation.</div>
+<svg viewBox="0 0 640 172" aria-hidden="true" focusable="false">
+<defs><g id="envelope"><rect x="-18" y="-12" width="36" height="24" rx="3" fill="#fff8df" stroke="#443528" stroke-width="2"/><path d="m-17 -10 17 12 17 -12" stroke="#443528" fill="none"/><circle cy="2" r="4" fill="#dd603b"/></g><g id="coin"><ellipse rx="13" ry="8" fill="#ebad39" stroke="#74461a" stroke-width="2"/><path d="m-4 1 3 2 5 -5" stroke="#704212" stroke-width="2" fill="none"/></g></defs>
+<path d="M10 143 Q145 134 290 145 T630 143" fill="none" stroke="#8daaa2" stroke-width="2"/>
+<!-- Workshop with a striped awning and a parcel on the counter -->
+<g transform="translate(45 36)" stroke="#284c47" stroke-width="3" stroke-linejoin="round">
+<path d="M4 45h88v61H4z" fill="#f7d89e"/><path d="M-4 44 8 18h80l13 26z" fill="#f5ac71"/>
+<path d="m19 19-6 24m26-24-2 24m24-24 3 24m16-24 7 24" stroke="#fff5dc" stroke-width="9"/>
+<path d="M15 55h64v36H15z" fill="#365c55"/><path d="M11 88h73v9H11z" fill="#f9f1d7"/>
+<path d="m38 70 17-7 17 7v16H38z" fill="#dba46c"/><path d="m38 70 17 6 17-6m-17 6v10" fill="none"/></g>
+<!-- Vault door, dial and handle -->
+<g transform="translate(285 61)" stroke="#214541" stroke-width="3"><rect x="0" width="70" height="77" rx="9" fill="#69aaa2"/><rect x="7" y="8" width="56" height="60" rx="6" fill="#b5d9c7"/><circle cx="33" cy="38" r="14" fill="#edf3d8"/><path d="m33 38 7-8m15 0v17" stroke-linecap="round"/><path d="M9 78v5m50-5v5"/></g>
+<!-- Buyer warehouse with loading bay -->
+<g transform="translate(500 45)" stroke="#294459" stroke-width="3" stroke-linejoin="round"><path d="M0 45 50 13l51 32v52H0z" fill="#b7d3e3"/><path d="m-5 43 55-36 56 36" fill="none" stroke-width="7"/><path d="M14 59h43v38H14z" fill="#607f93"/><path d="M18 66h35m-35 8h35m-35 8h35" stroke="#bad4df"/><path d="M69 59h17v18H69z" fill="#fff3ce"/></g>
+<path d="M146 100h126m96 0h124" stroke="#71918a" stroke-width="2" stroke-dasharray="4 6"/>
+<g transform="translate(320 95)"><use href="#coin" class="deposit moving"/><use href="#envelope" class="left-letter moving"/><use href="#envelope" class="right-letter moving"/><use href="#coin" class="payment moving"/><use href="#coin" class="change moving"/></g></svg>
+<div class="places"><span>Supplier<strong id="left-msg"></strong></span><span>Match Vault<strong id="mid-msg"></strong></span><span>Buyer<strong id="right-msg"></strong></span></div></div>
+
+        <div class="explain-box" id="explain-box" aria-live="polite">
+          <div class="explain-grid">
+            <div>
+              <span class="explain-label">What is happening</span>
+              <p id="story-line"></p>
+            </div>
+            <div class="explain-why">
+              <span class="explain-label">Why this works</span>
+              <p id="story-why"></p>
+            </div>
+          </div>
+          <div class="math-strip" id="story-math">
+            <div class="math-card"><span id="math-cap-label">Vault cap locked</span><strong id="math-cap-val">—</strong></div>
+            <div class="math-card" id="math-sup-card"><span id="math-sup-label">Supplier receives</span><strong id="math-sup-val">—</strong></div>
+            <div class="math-card" id="math-buy-card"><span id="math-buy-label">Buyer gets back</span><strong id="math-buy-val">—</strong></div>
+          </div>
+        </div>
+
+        <div class="offers-head">
+          <strong id="offers-heading">The 4 public offers in this deal</strong>
+          <small id="offers-note">Both sides see these 4 options upfront, then seal their acceptable choices privately.</small>
+        </div>
+        <ol id="story-offers" aria-label="Public offers"></ol>
+
+        <div class="story-controls">
+          <div class="action-row" style="margin-top:0">
+            <button type="button" id="preset-match" class="btn btn-primary btn-sm">Watch an agreement</button>
+            <button type="button" id="preset-nomatch" class="btn btn-outline btn-sm">Watch a disagreement</button>
+          </div>
+          <div class="action-row" style="margin-top:0">
+            <button type="button" id="story-pause" class="btn btn-outline btn-sm" hidden>Pause story</button>
+            <button type="button" id="story-next" class="btn btn-outline btn-sm" hidden>Next step</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIMULATOR WORKSPACE + X-RAY -->
+      <details class="manual"><summary>Try your own choices and inspect the public record</summary><div class="sim-workspace">
+        <section class="surface-card" aria-label="Role controls">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+            <h2 style="margin:0;font-size:1.3rem">Switch Role &amp; Submit Encrypted Choices</h2>
+            <label for="role" class="hidden">Viewing as</label>
+            <select id="role" aria-label="Viewing as" style="display:none">
+              <option value="supplier">Supplier</option>
+              <option value="buyer">Buyer</option>
+              <option value="auditor">Auditor (Read-only)</option>
+              <option value="observer">Public Observer</option>
+            </select>
+          </div>
+
+          <div class="role-tabs" role="tablist" aria-label="Select participant role">
+            <button type="button" class="role-tab active" data-role="supplier" role="tab" aria-selected="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Supplier
+            </button>
+            <button type="button" class="role-tab" data-role="buyer" role="tab" aria-selected="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              Buyer
+            </button>
+            <button type="button" class="role-tab" data-role="auditor" role="tab" aria-selected="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+              Auditor (Read-only)
+            </button>
+            <button type="button" class="role-tab" data-role="observer" role="tab" aria-selected="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              Public Observer
+            </button>
+          </div>
+
+          <p class="helper" style="margin-top:0">
+            Select up to <strong>three</strong> early-payment options you would accept. The Match Vault picks the earliest shared option in priority order without revealing unshared options.
+          </p>
+
+          <form id="preferences">
+            <div class="options-stack">
+              <label class="option-row">
+                <input type="checkbox" value="1" />
+                <span class="option-meta">
+                  <strong id="sim-opt-title-0">17 Dec 2026 · 5% discount</strong>
+                  <span id="sim-opt-sub-0">Net payout: 9,500 cUSDT to Supplier · 400 cUSDT returned to Buyer</span>
+                </span>
+              </label>
+              <label class="option-row">
+                <input type="checkbox" value="2" />
+                <span class="option-meta">
+                  <strong id="sim-opt-title-1">24 Dec 2026 · 3% discount</strong>
+                  <span id="sim-opt-sub-1">Net payout: 9,700 cUSDT to Supplier · 200 cUSDT returned to Buyer</span>
+                </span>
+              </label>
+              <label class="option-row">
+                <input type="checkbox" value="4" />
+                <span class="option-meta">
+                  <strong id="sim-opt-title-2">31 Dec 2026 · 2% discount</strong>
+                  <span id="sim-opt-sub-2">Net payout: 9,800 cUSDT to Supplier · 100 cUSDT returned to Buyer</span>
+                </span>
+              </label>
+              <label class="option-row">
+                <input type="checkbox" value="8" />
+                <span class="option-meta">
+                  <strong id="sim-opt-title-3">07 Jan 2027 · 1% discount</strong>
+                  <span id="sim-opt-sub-3">Net payout: 9,900 cUSDT to Supplier · 0 cUSDT returned to Buyer</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Encrypt &amp; Submit Selection
+              </button>
+            </div>
+          </form>
+
+          <div class="action-row" style="margin-top:12px">
+            <button type="button" id="expire" class="btn btn-outline btn-sm">Simulate Deadline Passed</button>
+            <button type="button" id="reset" class="btn btn-outline btn-sm">Reset Simulator</button>
+          </div>
+
+          <div id="result" class="status-banner" role="status" aria-live="polite"></div>
+        </section>
+
+        <!-- SIMULATED BSCSCAN X-RAY -->
+        <aside class="xray-panel" aria-label="Simulated BscScan public explorer view">
+          <div class="xray-header">
+            <h3>Simulated BscScan X-Ray</h3>
+            <span class="xray-chip" id="xray-phase">VAULT FUNDED</span>
+          </div>
+          <p style="margin:0 0 14px;font-size:0.84rem;color:#b6c6de">
+            Illustrative local handles showing what an outside observer sees on a public block explorer. Compare with our <a href="./index.html#testnet-proof" style="color:#8ce9c9">verified v2.0 testnet receipts</a>.
+          </p>
+          <div class="xray-rows">
+            <div class="xray-item" id="xray-row-vault">
+              <span class="xray-key">Match Vault Balance (cUSDT)</span>
+              <span class="xray-val" id="xray-vault">9,900 cUSDT held · handle 0x9c4e…21af (euint64)</span>
+            </div>
+            <div class="xray-item" id="xray-row-sup">
+              <span class="xray-key">Supplier Encrypted Bitmask</span>
+              <span class="xray-val" id="xray-sup">Not submitted yet</span>
+            </div>
+            <div class="xray-item" id="xray-row-buy">
+              <span class="xray-key">Buyer Encrypted Bitmask</span>
+              <span class="xray-val" id="xray-buy">Not submitted yet</span>
+            </div>
+            <div class="xray-item" id="xray-row-transfer">
+              <span class="xray-key">Confidential Transfers (ERC-7984)</span>
+              <span class="xray-val" id="xray-transfer">Pending both encrypted submissions</span>
+            </div>
+            <div class="xray-item" id="xray-row-parity">
+              <span class="xray-key">Observer Side-Channel Check</span>
+              <span class="xray-val" id="xray-parity">Match &amp; no-match emit identical public structure (v2.0 testnet: 87/87 topic0, 0-gas delta)</span>
+            </div>
+          </div>
+
+          <div class="action-row" style="margin-top:18px">
+            <a class="btn btn-primary btn-sm" href="./setup-testnet.html">Try Live on BNB Testnet</a>
+            <a class="btn btn-ghost-dark btn-sm" href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Inspect Live Vault</a>
+          </div>
+        </aside>
+      </div></details>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>SilentTerms</strong> — Interactive Match Vault Simulator (Local Browser Demo · No Wallet Required)</span>
+      <div class="footer-links">
+        <a href="./index.html">Back to Home</a>
+        <a href="./setup-testnet.html">Create Match Vault</a>
+        <a href="https://github.com/iksanpolo/silentterms" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+const SCENARIOS = {
+  discount: {
+    subtitle: 'Early-Payment Discount ($10,000 invoice) · Vault cap held: 9,900 test cUSDT · Local simulation',
+    context: 'Real-world example: A $10,000 invoice is due later. The supplier wants cash earlier, and the buyer will pay early for a discount. Four discount offers (from 5% off down to 1% off) are agreed publicly first.',
+    capReason: 'Why 9,900? Because 9,900 cUSDT is the highest possible payout (Offer 4: 1% off $10,000). Locking the ceiling proves funds are ready, and any leftover difference automatically returns to the buyer.',
+    noDealFallback: 'The original $10,000 invoice stays on its normal due date.',
+    cap: 9900,
+    options: ['17 Dec 2026 · 5%', '24 Dec 2026 · 3%', '31 Dec 2026 · 2%', '07 Jan 2027 · 1%'],
+    shortTerms: ['5% off · 17 Dec', '3% off · 24 Dec', '2% off · 31 Dec', '1% off · 07 Jan'],
+    titles: ['17 Dec 2026 · 5% discount', '24 Dec 2026 · 3% discount', '31 Dec 2026 · 2% discount', '07 Jan 2027 · 1% discount'],
+    payouts: [9500, 9700, 9800, 9900],
+  },
+  'price-tiers': {
+    subtitle: 'Sealed Price Tiers ($50,000 wholesale deal) · Vault cap held: 50,000 test cUSDT · Local simulation',
+    context: 'Real-world example: A supplier and buyer negotiate a wholesale order across four preset price tiers ($42,000 to $50,000) without exposing their lowest acceptable price or maximum budget.',
+    capReason: 'Why 50,000? Because 50,000 cUSDT covers the highest price tier (Tier 4). If both sides agree on a lower tier, the vault automatically sends the leftover change back to the buyer.',
+    noDealFallback: 'No wholesale purchase takes place and neither side learns the other\'s price limit.',
+    cap: 50000,
+    options: ['Tier 1 · $42,000 (84%)', 'Tier 2 · $45,000 (90%)', 'Tier 3 · $48,000 (96%)', 'Tier 4 · $50,000 (100%)'],
+    shortTerms: ['Tier 1 · 84%', 'Tier 2 · 90%', 'Tier 3 · 96%', 'Tier 4 · 100%'],
+    titles: ['Tier 1 · $42,000 wholesale price', 'Tier 2 · $45,000 wholesale price', 'Tier 3 · $48,000 wholesale price', 'Tier 4 · $50,000 wholesale price'],
+    payouts: [42000, 45000, 48000, 50000],
+  },
+  milestone: {
+    subtitle: 'Milestone Incentive ($20,000 contract) · Vault cap held: 20,000 test cUSDT · Local simulation',
+    context: 'Real-world example: A $20,000 project has four preset milestone payout tiers (100% down to 92%). Both sides privately select which payout options they accept; the vault matches choices and does not inspect physical delivery.',
+    capReason: 'Why 20,000? Because 20,000 cUSDT covers the highest payout tier (100%). If a lower tier is matched, the unused difference automatically returns to the buyer.',
+    noDealFallback: 'No milestone payout is released and both sides keep their fallback terms private.',
+    cap: 20000,
+    options: ['Early Delivery · 100%', 'On-Time · 98%', 'Grace Window · 95%', 'Extended · 92%'],
+    shortTerms: ['Early · 100%', 'On-Time · 98%', 'Grace · 95%', 'Extended · 92%'],
+    titles: ['Early Delivery · 100% payout', 'On-Time Delivery · 98% payout', 'Grace Window · 95% payout', 'Extended Window · 92% payout'],
+    payouts: [20000, 19600, 19000, 18400],
+  },
+};
+let activeScenario = SCENARIOS.discount;
+let options = activeScenario.options;
+let payouts = activeScenario.payouts;
+let vaultCap = activeScenario.cap;
+const role = document.querySelector('#role');
+const form = document.querySelector('#preferences');
+const expire = document.querySelector('#expire');
+const reset = document.querySelector('#reset');
+const result = document.querySelector('#result');
+
+const chamber = document.querySelector('#chamber');
+const chamberSubtitle = document.querySelector('#chamber-subtitle');
+const chamberPhaseText = document.querySelector('#chamber-phase-text');
+const nodeSupState = document.querySelector('#node-sup-state');
+const nodeSupSub = document.querySelector('#node-sup-sub');
+const nodeSupPayout = document.querySelector('#node-sup-payout');
+const nodeBuyState = document.querySelector('#node-buy-state');
+const nodeBuySub = document.querySelector('#node-buy-sub');
+const nodeBuyRefund = document.querySelector('#node-buy-refund');
+const coreLabel = document.querySelector('#core-label');
+
+const xrayPhase = document.querySelector('#xray-phase');
+const xrayVault = document.querySelector('#xray-vault');
+const xraySup = document.querySelector('#xray-sup');
+const xrayBuy = document.querySelector('#xray-buy');
+const xrayTransfer = document.querySelector('#xray-transfer');
+
+const state = { supplier: null, buyer: null, finalized: false, expired: false, match: -1, error: '' };
+
+function flashRow(id) {
+  const el = document.querySelector(id);
+  if (!el || !el.classList) return;
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+}
+
+function updateMotionStage() {
+  if (state.finalized) {
+    const isMatch = state.match >= 0;
+    const paid = isMatch ? payouts[state.match] : 0;
+    const ret = vaultCap - paid;
+    if (chamberPhaseText) chamberPhaseText.textContent = isMatch ? 'Cleared in ciphertext · Payout & return complete' : 'No overlap · 100% held funds returned to Buyer';
+    if (coreLabel) coreLabel.textContent = isMatch ? 'SETTLED' : 'RETURNED';
+    if (nodeSupPayout) nodeSupPayout.textContent = role.value === 'observer' ? 'Payout: [encrypted]' : `Payout: ${paid.toLocaleString()} cUSDT`;
+    if (nodeBuyRefund) nodeBuyRefund.textContent = role.value === 'observer' ? 'Return: [encrypted]' : `Return: ${ret.toLocaleString()} cUSDT`;
+    if (chamberPhaseText && role.value === 'observer') { chamberPhaseText.textContent = 'Settlement complete · Outcome encrypted'; coreLabel.textContent = 'FINALIZED'; }
+    if (xrayPhase) xrayPhase.textContent = 'FINALIZED';
+    if (xrayVault) xrayVault.textContent = 'Match Vault cleared atomically (0 reverts)';
+    if (xraySup) xraySup.textContent = '0x7a3f92d1…c91e (euint8 · private)';
+    if (xrayBuy) xrayBuy.textContent = '0x4b91e04c…88f0 (euint8 · private)';
+    if (xrayTransfer) xrayTransfer.textContent = 'ConfidentialTransfer(vault -> supplier, 0x3e1a…c9) + ConfidentialTransfer(vault -> buyer, 0xa82f…44)';
+  } else if (state.expired) {
+    if (chamberPhaseText) chamberPhaseText.textContent = 'Deadline passed · Buyer can reclaim 100% held funds';
+    if (coreLabel) coreLabel.textContent = 'EXPIRED';
+    if (nodeSupPayout) nodeSupPayout.textContent = 'Payout: 0 cUSDT';
+    if (nodeBuyRefund) nodeBuyRefund.textContent = `Reclaimable: ${vaultCap.toLocaleString()} cUSDT`;
+    if (xrayPhase) xrayPhase.textContent = 'EXPIRED';
+    if (xrayVault) xrayVault.textContent = 'Deadline reached · Buyer calls reclaim function for 100% return';
+  } else {
+    const count = (state.supplier !== null ? 1 : 0) + (state.buyer !== null ? 1 : 0);
+    if (chamberPhaseText) chamberPhaseText.textContent = count === 0 ? 'Vault funded · Awaiting encrypted choices' : '1 of 2 encrypted masks sealed · Waiting for counterparty';
+    if (coreLabel) coreLabel.textContent = count === 1 ? 'EVALUATING' : 'FHE VAULT';
+    if (nodeSupPayout) nodeSupPayout.textContent = 'Payout: —';
+    if (nodeBuyRefund) nodeBuyRefund.textContent = 'Return: —';
+    if (xrayPhase) xrayPhase.textContent = count === 0 ? 'VAULT FUNDED' : '1 OF 2 SEALED';
+    if (xrayVault) xrayVault.textContent = `${vaultCap.toLocaleString()} cUSDT held · handle 0x9c4e…21af (euint64)`;
+    if (xraySup) xraySup.textContent = state.supplier !== null ? '0x7a3f92d1…c91e (euint8 · private)' : 'Not submitted yet';
+    if (xrayBuy) xrayBuy.textContent = state.buyer !== null ? '0x4b91e04c…88f0 (euint8 · private)' : 'Not submitted yet';
+    if (xrayTransfer) xrayTransfer.textContent = 'Pending both encrypted submissions';
+  }
+}
+
+function render() {
+  const who = role.value;
+  const isParticipant = who === 'supplier' || who === 'buyer';
+  form.hidden = !isParticipant || state.finalized || state.expired || state[who] !== null;
+
+  let tone = '';
+  if (state.error) {
+    result.textContent = state.error;
+    tone = 'error';
+  } else if (state.finalized) {
+    if (who === 'observer') {
+      result.textContent = 'Negotiation finalized. Encrypted outcome and settlement amounts are hidden from public observers.';
+    } else if (who === 'auditor') {
+      result.textContent = state.match >= 0
+        ? `Auditor decrypted outcome: ${options[state.match]} (UTC) · Match Vault settled ${payouts[state.match].toLocaleString()} cUSDT to supplier & returned ${(vaultCap - payouts[state.match]).toLocaleString()} cUSDT to buyer.`
+        : `Auditor decrypted outcome: No common date. Match Vault returned ${vaultCap.toLocaleString()} cUSDT to buyer.`;
+      tone = 'success';
+    } else {
+      result.textContent = state.match >= 0
+        ? `Agreement: ${options[state.match]} (UTC) · Match Vault settled ${payouts[state.match].toLocaleString()} cUSDT to supplier & returned ${(vaultCap - payouts[state.match]).toLocaleString()} cUSDT to buyer.`
+        : `No common date. The invoice stays on its original schedule (Match Vault returned ${vaultCap.toLocaleString()} cUSDT to buyer).`;
+      tone = state.match >= 0 ? 'success' : 'warn';
+    }
+  } else if (state.expired) {
+    result.textContent = `Deadline passed without both submissions. The invoice stays on its original schedule and the buyer can reclaim ${vaultCap.toLocaleString()} cUSDT.`;
+    tone = 'warn';
+  } else if (!isParticipant) {
+    result.textContent = who === 'auditor'
+      ? 'Auditor view (read-only): waiting for both parties to submit encrypted selections before decrypting the final outcome.'
+      : 'Negotiation open. Individual encrypted selections are hidden from public observers.';
+  } else if (state[who] !== null) {
+    result.textContent = 'Selection encrypted and submitted. Waiting for the other party to submit.';
+    tone = 'success';
+  } else {
+    result.textContent = 'Submit your selection (at most three options). Your choices stay encrypted inside the Match Vault.';
+  }
+
+  if (result.className !== undefined) {
+    result.className = 'status-banner' + (tone ? ' ' + tone : '');
+  }
+  updateMotionStage();
+}
+
+role.addEventListener('change', () => {
+  state.error = '';
+  render();
+});
+
+if (typeof document.querySelectorAll === 'function') {
+  document.querySelectorAll('.role-tab[data-role]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      role.value = btn.getAttribute('data-role');
+      document.querySelectorAll('.role-tab[data-role]').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      state.error = '';
+      render();
+    });
+  });
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const who = role.value;
+  if ((who !== 'supplier' && who !== 'buyer') || state.finalized || state.expired || state[who] !== null) return;
+  const checked = [...form.querySelectorAll('input:checked')].map(x => Number(x.value));
+  if (checked.length === 0 || checked.length > 3) {
+    state.error = 'Select between one and at most three options before submitting.';
+    return render();
+  }
+  state.error = '';
+  state[who] = checked.reduce((a, b) => a | b, 0);
+  form.reset();
+  flashRow(who === 'supplier' ? '#xray-row-sup' : '#xray-row-buy');
+  if (state.supplier !== null && state.buyer !== null) {
+    const overlap = state.supplier & state.buyer;
+    state.match = overlap ? [1, 2, 4, 8].findIndex(bit => overlap & bit) : -1;
+    state.finalized = true;
+    flashRow('#xray-row-vault');
+    flashRow('#xray-row-transfer');
+  }
+  render();
+});
+
+expire.addEventListener('click', () => {
+  if (!state.finalized) state.expired = true;
+  state.error = '';
+  flashRow('#xray-row-vault');
+  render();
+});
+
+let storyTimer;
+let stopStory = () => {};
+function resetState() {
+  stopStory();
+  state.supplier = null;
+  state.buyer = null;
+  state.finalized = false;
+  state.expired = false;
+  state.match = -1;
+  state.error = '';
+  form.reset();
+  role.value = 'supplier';
+  if (typeof document.querySelectorAll === 'function') {
+    document.querySelectorAll('.role-tab[data-role]').forEach(b => {
+      const active = b.getAttribute('data-role') === 'supplier';
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+  render();
+}
+
+reset.addEventListener('click', resetState);
+
+if (typeof document.querySelectorAll === 'function') {
+  document.querySelectorAll('.scenario-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-scenario');
+      if (!SCENARIOS[key]) return;
+      activeScenario = SCENARIOS[key];
+      options = activeScenario.options;
+      payouts = activeScenario.payouts;
+      vaultCap = activeScenario.cap;
+      if (chamberSubtitle) chamberSubtitle.textContent = activeScenario.subtitle;
+      activeScenario.titles.forEach((t, i) => {
+        const titleEl = document.querySelector('#sim-opt-title-' + i);
+        const subEl = document.querySelector('#sim-opt-sub-' + i);
+        if (titleEl) titleEl.textContent = t;
+        if (subEl) subEl.textContent = `Net payout: ${payouts[i].toLocaleString()} cUSDT to Supplier · ${(vaultCap - payouts[i]).toLocaleString()} cUSDT returned to Buyer`;
+      });
+      document.querySelectorAll('.scenario-tab').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      resetState();
+    });
+  });
+
+  const title = document.querySelector('#story-title');
+  const contextEl = document.querySelector('#story-context');
+  const callout = document.querySelector('#stage-callout');
+  const line = document.querySelector('#story-line');
+  const why = document.querySelector('#story-why');
+  const explainBox = document.querySelector('#explain-box');
+  const mathCapVal = document.querySelector('#math-cap-val');
+  const mathSupVal = document.querySelector('#math-sup-val');
+  const mathBuyVal = document.querySelector('#math-buy-val');
+  const mathSupCard = document.querySelector('#math-sup-card');
+  const mathBuyCard = document.querySelector('#math-buy-card');
+  const offersNote = document.querySelector('#offers-note');
+  const offers = document.querySelector('#story-offers');
+  const pause = document.querySelector('#story-pause');
+  const next = document.querySelector('#story-next');
+  const stepPills = [...document.querySelectorAll('.step-pill')];
+  let step = 0, agreement = true, paused = false;
+
+  const scenes = {
+    discount: ['The supplier wants to be paid sooner.', 'The buyer will pay earlier for a discount.'],
+    'price-tiers': ['The supplier chooses wholesale prices it can accept.', 'The buyer chooses prices within its budget.'],
+    milestone: ['The supplier chooses acceptable milestone payouts.', 'The buyer chooses payouts it would approve. The vault does not check delivery.']
+  };
+
+  function showStep() {
+    const key = Object.keys(SCENARIOS).find(k => SCENARIOS[k] === activeScenario);
+    const scene = scenes[key];
+    const fmt = n => n.toLocaleString();
+    const matchedAmount = payouts[1];
+    const matchedReturn = vaultCap - matchedAmount;
+    const amount = agreement ? matchedAmount : 0;
+    const ret = vaultCap - amount;
+
+    contextEl.textContent = activeScenario.context;
+
+    title.textContent = [
+      'How SilentTerms works in 4 simple steps',
+      'Step 1: The buyer locks the maximum payout in the vault',
+      'Step 2: The supplier seals its private offer list',
+      'Step 3: The buyer seals its private offer list',
+      agreement ? 'Step 4: Agreement found — the vault splits the funds' : 'Step 4: No overlap — 100% of funds return to the buyer'
+    ][step];
+
+    const stage = document.querySelector('#theatre');
+    stage.dataset.beat = String(step);
+    stage.dataset.match = String(agreement);
+    stage.style.setProperty('--play', paused ? 'paused' : 'running');
+
+    stepPills.forEach(pill => {
+      const n = Number(pill.dataset.step);
+      pill.classList.toggle('active', step === n);
+      pill.classList.toggle('done', step > n);
+    });
+
+    callout.textContent = [
+      'Ready · Click "Watch an agreement", "Watch a disagreement", or any step above to follow the coin and envelopes.',
+      `Gold coin moving: Buyer locks ${fmt(vaultCap)} cUSDT in the Match Vault to cover any of the 4 offers.`,
+      'Sealed envelope moving: Supplier sends its acceptable offers inside an encrypted envelope.',
+      'Sealed envelope moving: Buyer sends its acceptable offers inside an encrypted envelope.',
+      agreement
+        ? `Coins splitting: ${fmt(matchedAmount)} cUSDT goes to Supplier (Offer 2) · ${fmt(matchedReturn)} cUSDT leftover returns to Buyer.`
+        : `Full coin returning: No shared offer · All ${fmt(vaultCap)} cUSDT returns to Buyer (0 cUSDT to Supplier).`
+    ][step];
+
+    document.querySelector('#left-msg').textContent = [
+      'Waiting to negotiate',
+      'Sees vault is funded',
+      'Sent sealed envelope',
+      'Waiting for vault result',
+      agreement ? `${fmt(matchedAmount)} cUSDT received` : '0 cUSDT (no deal)'
+    ][step];
+    document.querySelector('#mid-msg').textContent = [
+      'Empty · Ready for deal',
+      `${fmt(vaultCap)} cUSDT locked`,
+      'Holds funds + 1 sealed list',
+      'Comparing 2 encrypted lists',
+      agreement ? 'Matched Offer 2 · Cleared' : 'No match · Cleared'
+    ][step];
+    document.querySelector('#right-msg').textContent = [
+      `Prepares ${fmt(vaultCap)} cUSDT cap`,
+      `Sent ${fmt(vaultCap)} cUSDT coin`,
+      'Choosing private offers',
+      'Sent sealed envelope',
+      agreement ? `${fmt(matchedReturn)} cUSDT change back` : `Full ${fmt(vaultCap)} cUSDT back`
+    ][step];
+
+    line.textContent = [
+      `Both sides see the 4 public offers below. Instead of haggling in the open, the buyer locks ${fmt(vaultCap)} test cUSDT in the vault, then each side drops a sealed envelope of acceptable offers inside. Click a button below to watch either an agreement or a disagreement.`,
+      `The gold coin moves from the Buyer to the Match Vault: ${fmt(vaultCap)} test cUSDT is now locked inside. Both sides know the money is really there before anyone reveals a preference.`,
+      `${scene[0]} The sealed envelope moves from the Supplier to the vault. In this learning example, the supplier accepts ${agreement ? `Offer 2 (${fmt(payouts[1])}) and Offer 3 (${fmt(payouts[2])})` : `only Offer 2 (${fmt(payouts[1])})`}.`,
+      `${scene[1]} The sealed envelope moves from the Buyer to the vault. In this learning example, the buyer accepts ${agreement ? `Offer 1 (${fmt(payouts[0])}) and Offer 2 (${fmt(payouts[1])})` : `only Offer 3 (${fmt(payouts[2])})`}. The vault now compares both envelopes while they stay encrypted.`,
+      agreement
+        ? `Both sealed envelopes included Offer 2 (${activeScenario.shortTerms[1]}). The vault automatically sends ${fmt(matchedAmount)} test cUSDT to the Supplier and returns the leftover ${fmt(matchedReturn)} test cUSDT (${fmt(vaultCap)} − ${fmt(matchedAmount)}) to the Buyer.`
+        : `The Supplier accepted Offer 2 (${fmt(payouts[1])}) while the Buyer accepted Offer 3 (${fmt(payouts[2])}) — zero overlap. The vault sends 0 cUSDT to the Supplier and returns the full ${fmt(vaultCap)} test cUSDT coin back to the Buyer.`
+    ][step];
+
+    why.textContent = [
+      'Why use a Match Vault? In normal negotiations, showing your best offer first weakens your position. With Zama FHE encryption, you find out whether a deal exists without exposing your full range.',
+      activeScenario.capReason,
+      'Because the envelope is encrypted on-chain, the buyer cannot peek inside to see how low the supplier was willing to go. Your bargaining limit stays private.',
+      'Even the blockchain and public observers only see encrypted data. The vault checks for overlap in priority order (Offer 1 → Offer 4) without ever decrypting the full lists publicly.',
+      agreement
+        ? `What stayed secret: Neither side saw the other's unmatched choices (Supplier's Offer 3 and Buyer's Offer 1 stayed hidden). Only authorized wallets can decrypt the final result.`
+        : `What stayed secret: Neither side learned the other's limit. ${activeScenario.noDealFallback} On BNB Testnet, a disagreement emits the same public transaction structure as an agreement.`
+    ][step];
+
+    mathCapVal.textContent = step === 0 ? `${fmt(vaultCap)} cUSDT (planned)` : `${fmt(vaultCap)} cUSDT`;
+    if (step < 4) {
+      mathSupVal.textContent = 'Waiting for match…';
+      mathBuyVal.textContent = 'Leftover returned at Step 4';
+    } else if (agreement) {
+      mathSupVal.textContent = `${fmt(matchedAmount)} cUSDT (Offer 2)`;
+      mathBuyVal.textContent = `${fmt(matchedReturn)} cUSDT (${fmt(vaultCap)} − ${fmt(matchedAmount)})`;
+    } else {
+      mathSupVal.textContent = '0 cUSDT (no overlap)';
+      mathBuyVal.textContent = `${fmt(vaultCap)} cUSDT (100% returned)`;
+    }
+    mathSupCard.classList.toggle('highlight', step === 4 && agreement);
+    mathBuyCard.classList.toggle('highlight', step === 4);
+
+    offersNote.textContent = step >= 2
+      ? 'Learning overlay: badges below show each side\'s example choices. In a real deal, these choices stay hidden inside sealed envelopes.'
+      : `Each offer shows what the Supplier receives and how much leftover change returns to the Buyer from the ${fmt(vaultCap)} cUSDT vault cap.`;
+
+    const supPicks = agreement ? [1, 2] : [1];
+    const buyPicks = agreement ? [0, 1] : [2];
+
+    offers.replaceChildren(...payouts.map((value, i) => {
+      const item = document.createElement('li');
+      const isWinner = step === 4 && agreement && i === 1;
+      item.classList.toggle('picked', isWinner);
+
+      const top = document.createElement('span');
+      top.className = 'offer-top';
+      top.textContent = `Offer ${i + 1} · ${activeScenario.shortTerms[i]}`;
+      item.appendChild(top);
+
+      const split = document.createElement('span');
+      split.className = 'offer-split';
+      split.textContent = `Supplier: ${fmt(value)} · Buyer back: ${fmt(vaultCap - value)} cUSDT`;
+      item.appendChild(split);
+
+      const tags = document.createElement('div');
+      tags.className = 'offer-tags';
+      if (step >= 2 && supPicks.includes(i)) {
+        const t = document.createElement('span');
+        t.className = 'offer-tag sup';
+        t.textContent = 'Supplier example';
+        tags.appendChild(t);
+      }
+      if (step >= 3 && buyPicks.includes(i)) {
+        const t = document.createElement('span');
+        t.className = 'offer-tag buy';
+        t.textContent = 'Buyer example';
+        tags.appendChild(t);
+      }
+      if (isWinner) {
+        const t = document.createElement('span');
+        t.className = 'offer-tag win';
+        t.textContent = 'Agreed';
+        tags.appendChild(t);
+      }
+      if (tags.childElementCount > 0) item.appendChild(tags);
+
+      return item;
+    }));
+
+    explainBox.classList.remove('arrive'); void explainBox.offsetWidth; explainBox.classList.add('arrive');
+    next.hidden = pause.hidden = step === 0 || step === 4;
+    pause.textContent = paused ? 'Resume story' : 'Pause story';
+  }
+
+  function applyStateForStep(targetStep) {
+    state.supplier = targetStep >= 2 ? (agreement ? 6 : 2) : null;
+    state.buyer = targetStep >= 3 ? (agreement ? 3 : 4) : null;
+    state.finalized = targetStep === 4;
+    state.expired = false;
+    state.match = targetStep === 4 ? (agreement ? 1 : -1) : -1;
+    state.error = '';
+  }
+
+  function jumpToStep(targetStep) {
+    clearTimeout(storyTimer);
+    paused = true;
+    step = targetStep;
+    applyStateForStep(step);
+    render();
+    showStep();
+  }
+
+  function advance() {
+    clearTimeout(storyTimer);
+    step++;
+    applyStateForStep(step);
+    render();
+    showStep();
+    if (!paused && step < 4) storyTimer = setTimeout(advance, 6500);
+  }
+
+  function start(match) {
+    resetState();
+    agreement = match;
+    paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    advance();
+  }
+
+  stopStory = () => { clearTimeout(storyTimer); step = 0; showStep(); };
+  pause.onclick = () => { paused = !paused; clearTimeout(storyTimer); if (!paused && step < 4) storyTimer = setTimeout(advance, 6500); showStep(); };
+  next.onclick = advance;
+  stepPills.forEach(pill => {
+    pill.addEventListener('click', () => jumpToStep(Number(pill.dataset.step)));
+  });
+  document.querySelector('#preset-match').onclick = () => start(true);
+  document.querySelector('#preset-nomatch').onclick = () => start(false);
+  for (const control of [role, expire, form, ...document.querySelectorAll('[data-role]')]) {
+    control.addEventListener(control === form ? 'submit' : control === role ? 'change' : 'click', () => { if (step > 0 && step < 4) resetState(); else stopStory(); }, true);
+  }
+  showStep();
+}
+
+render();
+</script>
+</body>
+</html>

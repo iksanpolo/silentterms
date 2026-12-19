@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SilentTerms — Private Early-Payment Settlement on BNB Chain &amp; Zama FHE</title>
+  <meta name="description" content="Settle B2B invoices early without showing your bottom line. SilentTerms Match Vault uses Zama fully homomorphic encryption on BNB Smart Chain Testnet." />
+  <link rel="stylesheet" crossorigin href="./assets/styles-CXqMjVtm.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-mark" href="./index.html" aria-label="SilentTerms home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span>SilentTerms</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#peace-of-mind">Protection</a>
+        <a href="#why-confidentiality">Why FHE</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#scenarios">Industries</a>
+        <a href="#testnet-proof">Testnet proof</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-ghost-dark btn-sm" href="./SilentTerms-demo.html">Simulator</a>
+        <a class="btn btn-primary btn-sm" href="./setup-testnet.html">Launch Match Vault</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>Settle invoices early without showing your bottom line.</h1>
+          <p class="hero-lead">
+            SilentTerms lets buyers and suppliers find an early-payment discount they both accept without exposing every fallback rate they would take. Powered by Zama fully homomorphic encryption on BNB Smart Chain Testnet.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="./SilentTerms-demo.html">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Open Interactive Simulator
+            </a>
+            <a class="btn btn-ghost-dark btn-lg" href="./setup-testnet.html">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Create a Match Vault
+            </a>
+          </div>
+
+          <div class="hero-reassurance">
+            <div class="reassurance-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <div>
+                <strong>Mutual protection</strong>
+                <span>Funds held in the Match Vault clear only when choices overlap.</span>
+              </div>
+            </div>
+            <div class="reassurance-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              <div>
+                <strong>Private fallback rates</strong>
+                <span>Choices and actual transfer amounts stay encrypted on-chain.</span>
+              </div>
+            </div>
+            <div class="reassurance-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+              <div>
+                <strong>Selective audit access</strong>
+                <span>A named compliance auditor can verify outcomes without public leaks.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual-stage">
+          <div class="hero-artwork-frame">
+            <img src="./images/hero-vault-trust.jpg" alt="Two business partners connected across a luminous confidential settlement vault shield" width="800" height="500" />
+          </div>
+
+          <div class="hero-motion-strip" aria-label="Animated diagram showing sealed choices entering the SilentTerms Match Vault">
+            <div class="hero-motion-caption">
+              <span>How a private match resolves on-chain</span>
+              <span class="live-dot-badge"><span class="live-dot" aria-hidden="true"></span>Zama FHE Match Vault</span>
+            </div>
+            <svg class="sealed-flow-svg" viewBox="0 0 540 76" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Supplier sealed choices and buyer sealed choices flow into the Match Vault and output a single confidential settlement">
+              <!-- Supplier card -->
+              <rect x="4" y="14" width="136" height="48" rx="10" fill="#172b4d" stroke="#2d4c7c" stroke-width="1.2"/>
+              <text x="20" y="34" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Supplier Choices</text>
+              <text x="20" y="50" fill="#8ce9c9" font-family="IBM Plex Mono, monospace" font-size="10">0x7a3f...euint8</text>
+
+              <!-- Buyer card -->
+              <rect x="400" y="14" width="136" height="48" rx="10" fill="#172b4d" stroke="#2d4c7c" stroke-width="1.2"/>
+              <text x="416" y="34" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Buyer Choices</text>
+              <text x="416" y="50" fill="#8ce9c9" font-family="IBM Plex Mono, monospace" font-size="10">0x4b91...euint8</text>
+
+              <!-- Animated encrypted beams -->
+              <line x1="142" y1="38" x2="220" y2="38" stroke="#12b886" stroke-width="2" class="flow-beam"/>
+              <line x1="398" y1="38" x2="320" y2="38" stroke="#12b886" stroke-width="2" class="flow-beam-reverse"/>
+
+              <!-- Central Match Vault Shield -->
+              <circle cx="270" cy="38" r="31" fill="rgba(18, 184, 134, 0.14)" stroke="#12b886" stroke-width="1.2" class="vault-pulse-ring"/>
+              <rect x="224" y="12" width="92" height="52" rx="12" fill="#0d8a6a" stroke="#8ce9c9" stroke-width="1.4"/>
+              <text x="270" y="34" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">Match Vault</text>
+              <text x="270" y="49" text-anchor="middle" fill="#e3f7f0" font-family="IBM Plex Mono, monospace" font-size="9.5">FHE Clear</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TRUST STRIP -->
+    <section class="trust-strip" aria-label="Protocol status">
+      <div class="container trust-strip-inner">
+        <div class="trust-pill">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+          Live on BNB Smart Chain Testnet
+        </div>
+        <div class="trust-pill">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Matching with Zama FHE
+        </div>
+        <div class="trust-pill">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          ERC-7984-style Test Tokens Only
+        </div>
+        <div class="trust-pill">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          87/87 Receipt Parity Verified (v2.0)
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PEACE OF MIND FOR EVERY PARTICIPANT -->
+    <section id="peace-of-mind" class="section">
+      <div class="container split-feature">
+        <div class="split-content">
+          <h2>Built so both sides feel safe before clicking confirm.</h2>
+          <p>
+            Early-payment negotiations fail when one side fears giving away too much margin or worrying whether funds are actually set aside. SilentTerms protects every role in the transaction.
+          </p>
+          <ul class="benefit-list">
+            <li>
+              <span class="benefit-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              <div>
+                <h3>Peace of mind for buyers</h3>
+                <p>Set aside funds in the Match Vault up to the highest candidate payout. If choices overlap at a lower payout, the unused balance returns automatically; if there is no match, all held funds return to you.</p>
+              </div>
+            </li>
+            <li>
+              <span class="benefit-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <div>
+                <h3>Peace of mind for suppliers</h3>
+                <p>Verify the invoice terms and confirm the Match Vault is funded before submitting your private discount choices. You never have to reveal your lowest acceptable rate to a buyer.</p>
+              </div>
+            </li>
+            <li>
+              <span class="benefit-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </span>
+              <div>
+                <h3>Selective visibility for compliance auditors</h3>
+                <p>Assign an optional read-only auditor address for the deal. That auditor can decrypt the outcome and actual settlement amounts for bookkeeping without making them public.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="split-media">
+          <figure>
+            <img src="./images/auditor-peace-of-mind.jpg" alt="Buyer, supplier, and compliance auditor connected calmly around a verified settlement seal" width="800" height="500" loading="lazy" />
+            <figcaption>Buyers, suppliers, and designated auditors each get verifiable clarity without exposing private pricing to the open market.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. WHY CONFIDENTIALITY IS ESSENTIAL (ZAMA TRACK CORE) -->
+    <section id="why-confidentiality" class="section section-soft">
+      <div class="container split-feature reverse">
+        <div class="split-content">
+          <h2>Your fallback offer stays yours.</h2>
+          <p>
+            Confidentiality is not an optional add-on for B2B finance—it is the reason two companies can negotiate honestly on a public blockchain at all.
+          </p>
+          <ul class="benefit-list">
+            <li>
+              <span class="benefit-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
+              <div>
+                <h3>Public blockchains expose cash-flow stress</h3>
+                <p>If a supplier's willingness to take a steep 5% early-payment discount sits in plain text on-chain, competitors and future buyers gain immediate leverage.</p>
+              </div>
+            </li>
+            <li>
+              <span class="benefit-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              </span>
+              <div>
+                <h3>Centralized platforms see every margin</h3>
+                <p>Legacy third-party brokers hold both sides' maximum bids in a private database, creating data-monopoly risk, intermediary fees, and opaque matching.</p>
+              </div>
+            </li>
+            <li>
+              <span class="benefit-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <div>
+                <h3>Zama FHE computes the overlap in ciphertext</h3>
+                <p>SilentTerms evaluates both encrypted choice bitmasks directly inside the smart contract and executes confidential ERC-7984 transfers without a human middleman ever seeing the inputs.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="split-media">
+          <figure>
+            <img src="./images/privacy-shield-comfort.jpg" alt="Architectural glass vault pavilion protecting sealed documents from outside observers" width="800" height="500" loading="lazy" />
+            <figcaption>Transparent smart-contract rules outside; encrypted negotiation choices and settlement amounts inside.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HOW IT WORKS (5 NUMBERED STEPS) -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>From invoice to payment in five clear steps.</h2>
+          <p>Every step is verifiable in plain language before you sign, with automatic return of unused funds if terms do not overlap.</p>
+        </div>
+
+        <div class="steps-timeline">
+          <article class="step-node">
+            <div class="step-top">
+              <span class="step-badge">1</span>
+              <svg class="step-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <h3>Agree on four candidate options</h3>
+            <p>Define four date-and-discount payout tiers (for example 5%, 3%, 2%, or 1% off) anchored to the invoice.</p>
+          </article>
+
+          <article class="step-node">
+            <div class="step-top">
+              <span class="step-badge">2</span>
+              <svg class="step-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Fund the Match Vault</h3>
+            <p>The buyer sets aside confidential test tokens (cUSDT) up to the vault cap so the supplier sees readiness before participating.</p>
+          </article>
+
+          <article class="step-node">
+            <div class="step-top">
+              <span class="step-badge">3</span>
+              <svg class="step-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Submit encrypted choices</h3>
+            <p>Each side privately selects the options it would accept. Choices are encrypted client-side with Zama FHE before leaving the browser.</p>
+          </article>
+
+          <article class="step-node">
+            <div class="step-top">
+              <span class="step-badge">4</span>
+              <svg class="step-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+            </div>
+            <h3>Private overlap clearing</h3>
+            <p>The contract checks encrypted overlap in priority order and executes both supplier payout and buyer remainder return in one atomic step.</p>
+          </article>
+
+          <article class="step-node">
+            <div class="step-top">
+              <span class="step-badge">5</span>
+              <svg class="step-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <h3>Authorized decryption only</h3>
+            <p>Only the buyer, supplier, and optional named auditor can decrypt the agreed option and final amounts. If expired before finalizing, the buyer reclaims held funds.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. INDUSTRY SCENARIOS -->
+    <section id="scenarios" class="section section-soft">
+      <div class="container split-feature">
+        <div class="split-content">
+          <h2>Where private choices matter in real global trade.</h2>
+          <p>
+            Whenever two companies need both price discretion and settlement certainty, SilentTerms removes the need to trust a human broker with sensitive terms.
+          </p>
+          <div class="scenario-rows">
+            <div class="scenario-row">
+              <span class="scenario-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              </span>
+              <div>
+                <h3>Early-Payment Discounting (Dynamic Discounting)</h3>
+                <p>Settle a $10,000 B2B invoice early across four discount tiers (5% / 3% / 2% / 1% -> 9,500–9,900 cUSDT). The buyer locks the 9,900 cUSDT cap; on match, the supplier receives the agreed payout and the buyer receives the discount remainder back.</p>
+              </div>
+            </div>
+            <div class="scenario-row">
+              <span class="scenario-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </span>
+              <div>
+                <h3>Sealed Price Tiers (Wholesale &amp; High-Value B2B)</h3>
+                <p>Negotiate wholesale lots, commodities, or high-value assets across four sealed price steps (for example $42k / $45k / $48k / $50k) without revealing your walk-away ceiling or floor to the counterparty.</p>
+              </div>
+            </div>
+            <div class="scenario-row">
+              <span class="scenario-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              </span>
+              <div>
+                <h3>Milestone &amp; Delivery Incentives</h3>
+                <p>Both sides privately select acceptable payout options across four agreed schedule tiers (100% / 98% / 95% / 92%). The vault selects the first shared option in order; it does not verify physical milestone completion.</p>
+              </div>
+            </div>
+          </div>
+          <div class="action-row" style="margin-top:20px">
+            <a class="btn btn-outline btn-sm" href="./SilentTerms-demo.html">Test All 3 Patterns in Simulator</a>
+            <a class="btn btn-primary btn-sm" href="./setup-testnet.html">Configure Custom Amount</a>
+          </div>
+        </div>
+
+        <div class="split-media">
+          <figure>
+            <img src="./images/global-commerce-trust.jpg" alt="Global freight, manufacturing, and corporate treasury connected through a central confidential vault" width="800" height="500" loading="lazy" />
+            <figcaption>Designed for cross-border supply chains where pricing confidentiality and settlement readiness are equally critical.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. COMPARISON TABLE -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>How SilentTerms compares to legacy settlement models.</h2>
+          <p>A clear look at where traditional intermediaries and public smart contracts fall short—and what Zama FHE changes.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Legacy Third-Party Brokers</th>
+                <th>Public ERC-20 Smart Contracts</th>
+                <th class="col-highlight">SilentTerms Match Vault (Zama FHE)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Fallback discount privacy</strong></td>
+                <td>Platform operator sees every bid and margin</td>
+                <td>Exposed on-chain to competitors and analysts</td>
+                <td class="col-highlight">Encrypted client-side; evaluated in ciphertext</td>
+              </tr>
+              <tr>
+                <td><strong>On-chain settlement amount</strong></td>
+                <td>Off-chain bank wire; manual reconciliation</td>
+                <td>Exact transfer amount visible to everyone</td>
+                <td class="col-highlight">Confidential ERC-7984 transfer handles</td>
+              </tr>
+              <tr>
+                <td><strong>Custody &amp; clearing rules</strong></td>
+                <td>Funds held by a centralized intermediary</td>
+                <td>Automated by code, but zero privacy</td>
+                <td class="col-highlight">Automated on BNB Chain; unused funds return on finalization</td>
+              </tr>
+              <tr>
+                <td><strong>Compliance auditability</strong></td>
+                <td>Manual exports from broker portal</td>
+                <td>All-or-nothing public transparency</td>
+                <td class="col-highlight">Selective read-only decryption for a named auditor</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. TESTNET PROOF & HONEST VISIBILITY -->
+    <section id="testnet-proof" class="section section-dark">
+      <div class="container">
+        <div class="section-header">
+          <h2>Compare a match and a no-match on BNB Smart Chain Testnet.</h2>
+          <p>We verify privacy claims with real testnet receipts and state clearly what stays encrypted versus what remains public metadata.</p>
+        </div>
+
+        <div class="proof-grid">
+          <div class="proof-panel">
+            <h3>Verified v2.0 Testnet Receipts (Chain ID 97)</h3>
+            <p>
+              In our BNB Smart Chain Testnet comparison using ERC-7984-style test cUSDT, both finalizing transactions emitted the same sequence of 87 event signatures (<code>topic0</code>), carried 356 bytes of calldata, and consumed exactly 2,022,951 gas each (0-gas delta on the tested pair).
+            </p>
+            <div class="proof-kv">
+              <div class="proof-row">
+                <span>Test cUSDT Token (faucet)</span>
+                <a href="https://testnet.bscscan.com/address/0x52dce08fe67745f4861b72eee52c86ae3fd6a8ad" target="_blank" rel="noopener">0x52dc…a8ad</a>
+              </div>
+              <div class="proof-row">
+                <span>Match Finalization (9,700 + 200 return)</span>
+                <a href="https://testnet.bscscan.com/tx/0x7a1a71ff3ca07a3d50f8b8d58b7ee76fbe23c39052b86f865d09086f1db8e771" target="_blank" rel="noopener">0x7a1a…e771</a>
+              </div>
+              <div class="proof-row">
+                <span>No-Match Finalization (0 + 9,900 return)</span>
+                <a href="https://testnet.bscscan.com/tx/0x18a59cb5da2ca01c061f16dfcc745bd55116a1bbb3de7017b9b74f1b90c9b5a6" target="_blank" rel="noopener">0x18a5…b5a6</a>
+              </div>
+              <div class="proof-row">
+                <span>Live v2.0 Match Vault Instance</span>
+                <a href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Inspect 0xd0fa…998a</a>
+              </div>
+            </div>
+            <div class="action-row">
+              <a class="btn btn-primary btn-sm" href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Inspect Live Vault</a>
+              <a class="btn btn-ghost-dark btn-sm" href="./SilentTerms-demo.html">Open Motion Simulator</a>
+            </div>
+          </div>
+
+          <div class="proof-panel">
+            <h3>Know who can see what</h3>
+            <p>No overclaims—here is the exact visibility boundary of a SilentTerms Match Vault:</p>
+            <div class="proof-kv">
+              <div class="proof-row">
+                <span>Encrypted (FHE)</span>
+                <strong>Choices, match result, actual payout</strong>
+              </div>
+              <div class="proof-row">
+                <span>Buyer &amp; Supplier</span>
+                <strong>Can decrypt outcome &amp; settlement</strong>
+              </div>
+              <div class="proof-row">
+                <span>Named Auditor</span>
+                <strong>Optional read-only outcome access</strong>
+              </div>
+              <div class="proof-row">
+                <span>Public on BscScan</span>
+                <strong>Addresses, 4 candidate tiers, vault cap, status</strong>
+              </div>
+            </div>
+            <p style="margin-bottom:0;font-size:0.84rem">
+              Testnet prototype using test tokens only. Not audited for mainnet production funds.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FAQ -->
+    <section class="section">
+      <div class="container-narrow">
+        <div class="section-header">
+          <h2>Common questions from buyers and suppliers.</h2>
+          <p>Plain answers before you try the simulator or deploy a testnet Match Vault.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              What happens if our choices do not overlap?
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-answer">
+              The invoice stays on its original payment schedule, the supplier receives 0 test tokens, and 100% of the funds held in the Match Vault are automatically returned to the buyer in the same finalizing transaction.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              What if the deadline passes before both sides submit?
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-answer">
+              Funds are never stranded. Once the deadline passes without finalization, the buyer calls the reclaim function on the vault to withdraw 100% of the held test tokens back to their wallet.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              Can a competitor see our discount rate on BscScan?
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-answer">
+              No. While wallet addresses, the four candidate tiers, and the vault cap are public parameters, each party's encrypted choices, whether a match occurred, and the actual settled token amounts are stored and transferred as Zama FHE ciphertexts.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              Do I need a wallet or real funds to try SilentTerms?
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="faq-answer">
+              No wallet is needed for the Interactive Simulator—you can test Buyer, Supplier, Auditor, and Public Observer views right in your browser. When you are ready for live BNB Smart Chain Testnet, our setup page includes a built-in test cUSDT faucet.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9B. SECURITY MODEL & ABOUT US -->
+    <section id="about" class="section section-muted">
+      <div class="container">
+        <div class="section-header">
+          <h2>Security model &amp; about the builder.</h2>
+          <p>Transparent threat modeling built around Zama FHE best practices—clearly stating both our on-chain protections and our testnet boundaries.</p>
+        </div>
+
+        <div class="proof-grid">
+          <div class="surface-card">
+            <h3 style="margin-top:0">FHE Security &amp; Threat Model</h3>
+            <ul class="benefit-list" style="margin-top:12px">
+              <li>
+                <span class="benefit-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                </span>
+                <div>
+                  <h3>Side-channel parity &amp; anti-probing</h3>
+                  <p>Match and no-match execute the same branchless FHE transfers (<code>87/87</code> identical <code>topic0</code>, <code>0-gas delta</code>). A 4-of-4 bitmask is silently zeroed on-chain so neither side can probe the other's limit.</p>
+                </div>
+              </li>
+              <li>
+                <span class="benefit-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <div>
+                  <h3>Strict FHE ACL &amp; underfunded ERC-7984 mitigation</h3>
+                  <p>Decryption handles are scoped strictly to Buyer, Supplier, and optional read-only Auditor. Because ERC-7984 avoids balance-leaking reverts, the Deal Room lets authorized wallets privately decrypt locked vault funds before submitting.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="surface-card">
+            <h3 style="margin-top:0">About Us</h3>
+            <p style="margin-top:10px;color:#334e68;line-height:1.6">
+              <strong>SilentTerms</strong> is designed and built by <strong>Ikhsan Nur Akbar</strong> for the <strong>BNB Chain Privacy Hackathon — Zama Track</strong> (<em>Confidential Onchain Finance</em>).
+            </p>
+            <p style="color:#334e68;line-height:1.6">
+              The project focuses on a practical B2B finance problem where privacy is not an add-on: suppliers and buyers cannot negotiate early-payment discounts, wholesale tiers, or milestone payouts on a public ledger without exposing cash-flow urgency and pricing floors.
+            </p>
+            <div class="action-row" style="margin-top:16px">
+              <a class="btn btn-outline btn-sm" href="https://github.com/iksanpolo/silentterms#security--threat-model" target="_blank" rel="noopener">Read Full Threat Model</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/iksanpolo/silentterms/blob/main/docs/BNB-Testnet-Verification.md" target="_blank" rel="noopener">Testnet Verification Report</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. CLOSING CTA -->
+    <section class="section" style="padding-top:40px">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2>Try both sides of an invoice right now.</h2>
+            <p>Walk through an animated sample deal to see what the buyer, supplier, auditor, and public explorer each see. No wallet required.</p>
+          </div>
+          <div class="action-row" style="margin-top:0">
+            <a class="btn btn-primary btn-lg" href="./SilentTerms-demo.html">Open Interactive Simulator</a>
+            <a class="btn btn-ghost-dark btn-lg" href="./setup-testnet.html">Deploy on BNB Testnet</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>SilentTerms</strong> — Built by Ikhsan Nur Akbar on BNB Chain &amp; Zama FHE (Testnet Prototype)</span>
+      <div class="footer-links">
+        <a href="#about">Security &amp; About</a>
+        <a href="./SilentTerms-demo.html">Simulator</a>
+        <a href="./setup-testnet.html">Create Match Vault</a>
+        <a href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Live Testnet Instance</a>
+        <a href="https://github.com/iksanpolo/silentterms" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create &amp; Fund Match Vault — SilentTerms (BNB Testnet)</title>
+  <script type="module" crossorigin src="./assets/setup-testnet-DO793MMQ.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BrYIpvk5.js">
+  <link rel="modulepreload" crossorigin href="./assets/invite-terms-DwnuZ8iQ.js">
+  <link rel="stylesheet" crossorigin href="./assets/styles-CXqMjVtm.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-mark" href="./index.html" aria-label="SilentTerms home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span>SilentTerms</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./index.html">Home</a>
+        <a href="./SilentTerms-demo.html">Simulator</a>
+        <a href="./setup-testnet.html" class="active" aria-current="page">Create Match Vault</a>
+        <a href="./testnet.html">Deal Room</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost-dark btn-sm" href="./SilentTerms-demo.html">Simulator</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="app-page-header">
+    <div class="container">
+      <h1>Create &amp; Fund a SilentTerms Match Vault</h1>
+      <p>
+        Bind invoice terms, parties, optional compliance auditor, and candidate <code>cUSDT</code> payouts on BNB Smart Chain Testnet (Chain ID 97), set aside test tokens in the Match Vault, and share a verifiable invite link.
+      </p>
+    </div>
+  </section>
+
+  <main class="section" style="padding-top:32px;padding-bottom:64px">
+    <div class="container">
+      <div class="stepper-bar" aria-label="Setup workflow progress">
+        <div class="stepper-item active" id="step-1"><span class="stepper-num">1</span>Configure Terms</div>
+        <div class="stepper-item" id="step-2"><span class="stepper-num">2</span>Simulate &amp; Deploy</div>
+        <div class="stepper-item" id="step-3"><span class="stepper-num">3</span>Approve &amp; Fund Vault</div>
+        <div class="stepper-item" id="step-4"><span class="stepper-num">4</span>Share Invite Link</div>
+      </div>
+
+      <div class="wallet-bar" aria-label="Wallet connection and testnet faucet">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <strong id="wallet-address">Wallet: Not connected</strong>
+          <span class="role-pill" id="wallet-network">BNB Testnet (97)</span>
+        </div>
+        <div class="action-row" style="margin-top:0">
+          <button type="button" id="connect-wallet" class="btn btn-outline btn-sm">Connect Wallet</button>
+          <button type="button" id="network" class="btn btn-outline btn-sm">Switch to BNB Testnet</button>
+          <button type="button" id="faucet-btn" class="btn btn-primary btn-sm">Mint 25,000 Test cUSDT (Faucet)</button>
+        </div>
+      </div>
+      <output id="faucet-status" aria-live="polite" style="display:block;margin-bottom:18px"></output>
+
+      <section class="surface-card" style="margin-bottom:24px" aria-label="Deployment mode and invoice terms">
+        <h2>1. Choose Protection Mode &amp; Parties</h2>
+
+        <div class="form-grid" role="radiogroup" aria-label="Contract mode" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:20px">
+          <label class="option-row" style="align-items:flex-start">
+            <input type="radio" name="deploy-mode" value="escrow" checked style="margin-top:3px" />
+            <span class="option-meta">
+              <strong>Match Vault (Recommended)</strong>
+              <span>Buyer sets aside max cUSDT up front; atomic supplier payout and automatic buyer return.</span>
+            </span>
+          </label>
+          <label class="option-row" style="align-items:flex-start">
+            <input type="radio" name="deploy-mode" value="settlement" style="margin-top:3px" />
+            <span class="option-meta">
+              <strong>Direct cUSDT Settlement</strong>
+              <span>Pulls cUSDT from buyer on match via operator approval plus safe retrySettlement().</span>
+            </span>
+          </label>
+          <label class="option-row" style="align-items:flex-start">
+            <input type="radio" name="deploy-mode" value="base" style="margin-top:3px" />
+            <span class="option-meta">
+              <strong>Matching Only</strong>
+              <span>Computes earliest encrypted date and discount overlap with no token transfer.</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="form-grid" style="margin-top:8px">
+          <div class="field">
+            <label for="buyer">Buyer public address</label>
+            <input id="buyer" class="mono" autocomplete="off" spellcheck="false" placeholder="0x…" />
+          </div>
+          <div class="field">
+            <label for="supplier">Supplier public address</label>
+            <input id="supplier" class="mono" autocomplete="off" spellcheck="false" placeholder="0x…" />
+          </div>
+          <div class="field">
+            <label for="auditor">Auditor / accountant address (optional)</label>
+            <input id="auditor" class="mono" autocomplete="off" spellcheck="false" placeholder="0x… (leave blank for no auditor)" />
+          </div>
+          <div class="field">
+            <label for="invoice-ref">Invoice / deal reference</label>
+            <input id="invoice-ref" value="ST-001" maxlength="64" autocomplete="off" />
+          </div>
+        </div>
+
+        <div style="margin-top:22px;padding:18px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--border)">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <strong style="font-size:0.98rem;color:var(--navy-950)">Deal Pattern &amp; Base Amount Auto-Calculator</strong>
+            <span id="vault-cap-preview" class="role-pill supplier">Vault Cap: 9,900 cUSDT</span>
+          </div>
+
+          <div class="form-grid" role="radiogroup" aria-label="Deal template" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px">
+            <label class="option-row" style="align-items:flex-start">
+              <input type="radio" name="deal-template" value="discount" checked style="margin-top:3px" />
+              <span class="option-meta">
+                <strong>Early-Payment Discount</strong>
+                <span>4 early-pay tiers (5% / 3% / 2% / 1% off invoice amount).</span>
+              </span>
+            </label>
+            <label class="option-row" style="align-items:flex-start">
+              <input type="radio" name="deal-template" value="price-tiers" style="margin-top:3px" />
+              <span class="option-meta">
+                <strong>Sealed Price Tiers</strong>
+                <span>4 private wholesale or asset price steps (84% / 90% / 96% / 100%).</span>
+              </span>
+            </label>
+            <label class="option-row" style="align-items:flex-start">
+              <input type="radio" name="deal-template" value="milestone" style="margin-top:3px" />
+              <span class="option-meta">
+                <strong>Milestone Incentive</strong>
+                <span>4 delivery schedule tiers (100% / 98% / 95% / 92% of contract).</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="form-grid" style="margin-bottom:14px">
+            <div class="field">
+              <label for="base-amount">Total invoice / base deal amount (cUSDT)</label>
+              <input id="base-amount" class="mono" type="number" min="10" step="10" value="10000" />
+            </div>
+            <div class="field" style="justify-content:flex-end">
+              <button type="button" id="apply-template" class="btn btn-outline">Recalculate 4 options from base amount</button>
+            </div>
+          </div>
+          <p class="helper" id="template-explainer" style="margin-top:0;margin-bottom:14px">
+            Example: On a 10,000 cUSDT invoice, the buyer sets aside 9,900 cUSDT (highest option) in the Match Vault. If Option 2 (3% discount = 9,700 cUSDT) matches, 9,700 goes to the supplier and 200 returns automatically to the buyer.
+          </p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="opt-1">Option 1 (earliest / priority 1)</label>
+              <input id="opt-1" value="17 Dec 2026 · 5% discount" maxlength="80" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="opt-2">Option 2 (priority 2)</label>
+              <input id="opt-2" value="24 Dec 2026 · 3% discount" maxlength="80" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="opt-3">Option 3 (priority 3)</label>
+              <input id="opt-3" value="31 Dec 2026 · 2% discount" maxlength="80" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="opt-4">Option 4 (priority 4)</label>
+              <input id="opt-4" value="16 Jan 2027 · 1% discount" maxlength="80" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <div id="settlement-fields" style="margin-top:20px;padding:18px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--border)">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="cusdt-address">Test cUSDT (ERC-7984-style) token address on BNB Testnet</label>
+              <input id="cusdt-address" class="mono" value="0x52dce08fe67745f4861b72eee52c86ae3fd6a8ad" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="pay-1">Option 1 net payout (cUSDT)</label>
+              <input id="pay-1" class="mono" value="9500" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="pay-2">Option 2 net payout (cUSDT)</label>
+              <input id="pay-2" class="mono" value="9700" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="pay-3">Option 3 net payout (cUSDT)</label>
+              <input id="pay-3" class="mono" value="9800" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="pay-4">Option 4 net payout (cUSDT)</label>
+              <input id="pay-4" class="mono" value="9900" autocomplete="off" />
+            </div>
+          </div>
+          <p class="helper" style="margin-top:10px">
+            In Match Vault mode, the buyer sets aside the highest candidate payout (vault cap) up front. On match, the supplier receives the agreed net payout and the buyer automatically receives the unused remainder.
+          </p>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="check" class="btn btn-dark">Check balances &amp; simulate deploy</button>
+        </div>
+        <p class="helper">Preflight verifies tBNB balances on both accounts and sets a test deadline two hours ahead of the current block.</p>
+        <output id="preflight" aria-live="polite" style="display:block;margin-top:12px"></output>
+      </section>
+
+      <section class="surface-card" aria-label="Deploy contract and fund Match Vault">
+        <h2>2. Deploy, Fund Match Vault &amp; Share Invite Link</h2>
+        <div class="action-row" style="margin-top:0">
+          <button type="button" id="deploy" class="btn btn-primary" disabled>Deploy from buyer account</button>
+        </div>
+        <output id="transaction" aria-live="polite" style="display:block;margin-top:12px"></output>
+
+        <div id="invite-box" style="margin-top:18px;padding:18px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--border)" hidden>
+          <div class="field">
+            <label for="invite-url">Tamper-proof one-click invite link for supplier</label>
+            <input id="invite-url" class="mono" type="text" readonly />
+          </div>
+          <div class="action-row">
+            <button type="button" id="copy-invite" class="btn btn-outline">Copy invite link</button>
+            <button type="button" id="approve-operator" class="btn btn-dark" hidden>Approve cUSDT operator</button>
+            <button type="button" id="fund-escrow" class="btn btn-primary" hidden>Lock cUSDT in Match Vault</button>
+            <a id="open-test" class="btn btn-outline" href="./testnet.html">Open Deal Room</a>
+            <button type="button" id="reset-deploy" class="btn btn-outline">Deploy another invoice</button>
+          </div>
+          <output id="copy-status" aria-live="polite" style="display:block;margin-top:10px"></output>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>SilentTerms</strong> — BNB Smart Chain Testnet (Chain ID 97 · Test Tokens Only)</span>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./SilentTerms-demo.html">Simulator</a>
+        <a href="./testnet.html?instance=0xd0fa014833dd7f8d01e1070229a91518b100998a">Live Testnet Vault</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

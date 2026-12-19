@@ -1,0 +1,1 @@
+import{r as e,t}from"./rolldown-runtime-BrYIpvk5.js";var n=t(((e,t)=>{t.exports={}})),r=function(){let t=import.meta.url;return typeof t==`string`&&t.length>0?t:typeof process<`u`&&typeof process.versions?.node==`string`&&typeof __filename==`string`&&typeof e==`function`?n().pathToFileURL(__filename).href:t}();export{r as wasmBaseUrl};
