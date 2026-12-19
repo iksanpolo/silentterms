@@ -407,10 +407,11 @@ faucetBtn.addEventListener('click', async () => {
 
 async function wallet() {
   if (!window.ethereum) throw new Error('Connect a Web3 browser wallet first.');
-  const client = createWalletClient({ chain, transport: custom(window.ethereum) });
-  if (await client.getChainId() !== chain.id) throw new Error('Switch your wallet to BNB Smart Chain Testnet (97).');
-  const [account] = await client.requestAddresses();
+  const baseClient = createWalletClient({ chain, transport: custom(window.ethereum) });
+  if (await baseClient.getChainId() !== chain.id) throw new Error('Switch your wallet to BNB Smart Chain Testnet (97).');
+  const [account] = await baseClient.requestAddresses();
   if (!account) throw new Error('Wallet did not expose an account.');
+  const client = createWalletClient({ account, chain, transport: custom(window.ethereum) });
   connectedAccount = getAddress(account);
   updateWalletRoleBanner();
   return { client, account };
